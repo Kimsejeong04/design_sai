@@ -14,10 +14,13 @@
         <result property="name" column="name"/>
         <result property="gender" column="gender"/>
         <result property="profileImageUrl" column="PROFILE_IMAGE_URL"/>
+        <result property="introduction" column="INTRODUCTION"/>
+        <result property="careerPeriod" column="CAREER_PERIOD"/>
+        <result property="region" column="REGION"/>
     </resultMap>
 
     <select id="findByUsername" resultMap="UserResultMap">
-        SELECT username, password, email, usertype, birthdate, tel, name, gender, PROFILE_IMAGE_URL 
+        SELECT username, password, email, usertype, birthdate, tel, name, gender, PROFILE_IMAGE_URL, INTRODUCTION, CAREER_PERIOD, REGION
         FROM user_info 
         WHERE username = #{username, jdbcType=VARCHAR} 
     </select>
@@ -32,5 +35,57 @@
         INSERT INTO user_info (username, password, email, usertype, birthdate, tel, name, gender, PROFILE_IMAGE_URL)
         VALUES (#{username, jdbcType=VARCHAR}, #{password}, #{email}, #{usertype, jdbcType=VARCHAR}, #{birthdate}, #{tel}, #{name}, #{gender}, #{profileImageUrl, jdbcType=VARCHAR})
     </insert>
+    
+    <update id="updateDesignerProfile" parameterType="com.example.Loginpj.model.User">
+    	UPDATE user_info
+    	<set>
+    		<if test="profileImageUrl != null">
+    			PROFILE_IMAGE_URL = #{profileImageUrl, jdbcType=VARCHAR},
+    		</if>
+    		<if test="introduction != null">
+    			INTRODUCTION = #{introduction, jdbcType=CLOB},
+    		</if>
+    		<if test="careerPeriod != null">
+    			CAREER_PERIOD = #{careerPeriod, jdbcType=VARCHAR},
+    		</if>
+    		<if test="region != null">
+    			REGION = #{region, jdbcType=VARCHAR},
+    		</if>
+    	</set>
+    	WHERE USERNAME = #{username, jdbcType=VARCHAR}
+    </update>
+    
+    <update id="updateProfileImage">
+    	UPDATE USER_INFO
+    	SET PROFILE_IMAGE_URL = #{profileImageUrl, jdbcType=VARCHAR}
+    	WHERE USERNAME = #{username, jdbcType=VARCHAR}	
+    </update>
+    
+    <update id="updatePersonalInfo" parameterType="com.example.Loginpj.model.User">
+    	UPDATE USER_INFO
+    	SET 
+	    	NAME = #{name, jdbcType=VARCHAR},
+	        EMAIL = #{email, jdbcType=VARCHAR},
+	        TEL = #{tel, jdbcType=VARCHAR},
+	        BIRTHDATE = #{birthdate, jdbcType=VARCHAR},
+	        GENDER = #{gender, jdbcType=VARCHAR}
+   		WHERE USERNAME = #{username, jdbcType=VARCHAR}
+    </update>
+    
+	<select id="findSpecialtiesByUsername" resultType="string">
+	    SELECT SPECIALTY
+	    FROM DESIGNER_SPECIALTY
+	    WHERE USERNAME = #{username}
+	</select>
+	
+	<delete id="deleteSpecialtiesByUsername">
+	    DELETE FROM DESIGNER_SPECIALTY
+	    WHERE USERNAME = #{username}
+	</delete>
+	
+	<insert id="insertSpecialty">
+	    INSERT INTO DESIGNER_SPECIALTY (USERNAME, SPECIALTY)
+	    VALUES (#{username}, #{specialty})
+	</insert>
 </mapper>
 

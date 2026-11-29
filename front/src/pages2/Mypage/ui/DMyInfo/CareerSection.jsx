@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import CertificateModal from "./CertificateModal";
 import EducationModal from "./EducationModal";
+import axios from "axios";
 
 const fashionCerts = [
   "패션디자이너 자격증",
@@ -33,6 +34,7 @@ export default function CareerSection() {
   const [selectedCategory, setSelectedCategory] = useState("design");
   const [selectedCerts, setSelectedCerts] = useState([]);
   const [careerPeriod, setCareerPeriod] = useState("");
+  const [savedCreerPeriod, setSavedCareerPeriod] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
    
   const [educationList, setEducationList] = useState([]);  // 학력목록 상태 추가
@@ -57,14 +59,179 @@ export default function CareerSection() {
   }
   };
 
-  const handleAddEducation = (newEdu) => {
-    setEducationList((prev) => [...prev, newEdu]);
-  };
+  const handleAddEducation = async (newEdu) => {
+  try {
+    const response = await axios.post(
+      "http://localhost:8081/api/educations",
+      {
+        school: newEdu.school,
+        major: newEdu.major,
+        educationStatus: newEdu.status,
+      },
+      {
+        withCredentials: true,
+      }
+    );
 
-  const handleAddCertification = (newCert) => {
+    const educationResponse = await axios.get(
+      "http://localhost:8081/api/educations",
+      { withCredentials: true }
+    );
+
+    setEducationList(educationResponse.data);
+
+    console.log("학력 등록 성공:", response.data);
+    alert("학력 등록이 완료되었습니다.");
+
+  } catch (error) {
+    console.error("학력 등록 실패:", error);
+    alert("학력 등록에 실패했습니다.");
+  }
+};
+
+const handleDeleteEducation = async (educationId) => {
+  try {
+    await axios.delete(
+      `http://localhost:8081/api/educations/${educationId}`,
+      { withCredentials: true }
+    );
+
+    setEducationList((prev) =>
+      prev.filter((edu) => edu.educationId !== educationId)
+    );
+
+    alert("학력 삭제가 완료되었습니다.");
+  } catch (error) {
+    console.error("학력 삭제 실패:", error);
+    alert("학력 삭제에 실패했습니다.");
+  }
+};
+
+  const handleAddCertification = async (newCert) => {
+  try {
+    const response = await axios.post(
+      "http://localhost:8081/api/certifications",
+      {
+        certificationName: newCert.name,
+        issuingAgency: newCert.agency,
+        acquiredDate: newCert.date,
+        evidenceFileUrl: null,
+      },
+      {
+        withCredentials: true,
+      }
+    );
+
+    // DB 저장 성공 시에만 화면에 추가
     setCertificationList((prev) => [...prev, newCert]);
+
+    console.log("자격증 등록 성공:", response.data);
+    alert("자격증 등록이 완료되었습니다.");
+  } catch (error) {
+    console.error("자격증 등록 실패:", error);
+    alert("자격증 등록에 실패했습니다.");
+  }
+};
+
+  const handleSave = async () => {
+  if (!careerPeriod.trim()) {
+    alert("경력사항을 입력해 주세요.");
+    return;
+  }
+
+  try {
+    const payload = {
+      careerPeriod: careerPeriod,
+    };
+
+    await axios.put(
+      "http://localhost:8081/api/profile",
+      payload,
+      { withCredentials: true }
+    );
+
+    await axios.put(
+      "http://localhost:8081/api/skills",
+      selectedCerts,
+      { withCredentials: true }
+    );
+
+    setSavedCareerPeriod(careerPeriod);
+
+    alert("프로필 수정이 완료되었습니다.");
+  } catch (error) {
+    console.error("프로필 수정 실패:", error);
+    alert("프로필 수정에 실패했습니다.");
+  }
+};
+
+const handleCancel = () => {
+    //selectedCerts([]);
+    setCareerPeriod(savedCreerPeriod);
+    //setEducationList("");
+    //setCertificationList([]);
   };
 
+  useEffect(() => {
+  const fetchProfile = async () => {
+    try {
+      const userResponse = await axios.get(
+        "http://localhost:8081/api/user",
+        { withCredentials: true }
+      );
+
+      const username = userResponse.data.username;
+
+      const profileResponse = await axios.get(
+        `http://localhost:8081/api/profile/${username}`,
+        { withCredentials: true }
+      );
+
+      const savedPeriod = profileResponse.data.careerPeriod || "";
+
+      setCareerPeriod(savedPeriod);
+      setSavedCareerPeriod(savedPeriod);
+
+      const certificationResponse = await axios.get(
+        "http://localhost:8081/api/certifications",
+        { withCredentials: true }
+      );
+
+      const certifications = certificationResponse.data.map((cert) => ({
+        name: cert.certificationName,
+        agency: cert.issuingAgency,
+        date: cert.acquiredDate
+          ? String(cert.acquiredDate).substring(0, 10)
+          : "",
+        certificationId: cert.certificationId,
+        file: cert.evidenceFileUrl || null,
+      }));
+
+      setCertificationList(certifications);
+
+      const skillResponse = await axios.get(
+                "http://localhost:8081/api/skills",
+          { withCredentials: true }
+        );
+
+      const skills = skillResponse.data.map((skill) => skill.skillName);
+
+      setSelectedCerts(skills);
+
+      const educationResponse = await axios.get(
+        "http://localhost:8081/api/educations",
+      { withCredentials: true }
+    );
+
+    setEducationList(educationResponse.data);
+
+  } catch (error) {
+    console.error("프로필 및 자격증 조회 실패:", error);
+  }
+};
+
+  fetchProfile();
+}, []);
 
   return (
     <div className="form-section">
@@ -332,28 +499,34 @@ export default function CareerSection() {
             flex: 1,
           }}
         >
-          {educationList.length > 0 ? (
-            educationList.map((edu, idx) => (
-              <div
-                key={idx}
-                style={{
-                  backgroundColor: "#E5EDF5",
-                  padding: "0.4rem 0.8rem",
-                  borderRadius: "1rem",
-                  fontSize: "0.9rem",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                학교명: {edu.school} / 전공: {edu.major} / 재적 상태: {edu.status}
-              </div>
-            ))
+        {educationList.length > 0 ? (
+        educationList.map((edu) => (
+          <div
+            key={edu.educationId}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "1rem",
+            }}
+          >
+            <span>
+              학교명: {edu.school} / 전공: {edu.major} / 재적 상태: {edu.educationStatus}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => handleDeleteEducation(edu.educationId)}
+            >
+              삭제
+            </button>
+          </div>
+          ))
           ) : (
             <span style={{ color: "#888" }}>추가된 학력이 없습니다.</span>
           )}
         </div>
       </div>
-
-
 
       {/* 자격증 추가 버튼 */}
       <div
@@ -433,10 +606,14 @@ export default function CareerSection() {
         />
       )}
 
-      {/* 하단 버튼 */}
+      {/* 저장 / 취소 */}
       <div className="action-buttons">
-        <button className="save-button">저장</button>
-        <button className="cancel-button">취소</button>
+        <button type="button" className="save-button" onClick={handleSave}>
+          저장
+        </button>
+        <button type="button" className="cancel-button" onClick={handleCancel}>
+          취소
+        </button>
       </div>
     </div>
   );

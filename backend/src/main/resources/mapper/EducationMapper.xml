@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.Loginpj.mapper.EducationMapper">
+
+    <resultMap id="educationResultMap" type="com.example.Loginpj.model.Education">
+        <id property="educationId" column="EDUCATION_ID"/>
+        <result property="username" column="USERNAME"/>
+        <result property="school" column="SCHOOL"/>
+        <result property="major" column="MAJOR"/>
+        <result property="educationStatus" column="EDUCATION_STATUS"/>
+    </resultMap>
+
+    <!-- 학력 추가하기 -->
+    <insert id="insertEducation" parameterType="com.example.Loginpj.model.Education">
+        INSERT INTO DESIGNER_EDUCATION (
+            EDUCATION_ID,
+            USERNAME,
+            SCHOOL,
+            MAJOR,
+            EDUCATION_STATUS
+        )
+        VALUES (
+            SEQ_DESIGNER_EDUCATION.NEXTVAL,
+            #{username},
+            #{school},
+            #{major},
+            #{educationStatus}
+        )
+    </insert>
+
+    <!-- 사용자별 학력 조회하기 -->
+    <select id="findEducationsByUsername"
+            parameterType="string"
+            resultMap="educationResultMap">
+        SELECT
+            EDUCATION_ID,
+            USERNAME,
+            SCHOOL,
+            MAJOR,
+            EDUCATION_STATUS
+        FROM DESIGNER_EDUCATION
+        WHERE USERNAME = #{username}
+        ORDER BY EDUCATION_ID ASC
+    </select>
+
+    <!-- 특정 사용자의 특정 학력 삭제하기 -->
+	<delete id="deleteEducation">
+	    DELETE FROM DESIGNER_EDUCATION
+	    WHERE EDUCATION_ID = #{educationId}
+	    AND USERNAME = #{username}
+	</delete>
+
+</mapper>

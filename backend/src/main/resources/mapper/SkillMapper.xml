@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.Loginpj.mapper.SkillMapper">
+
+    <resultMap id="skillResultMap" type="com.example.Loginpj.model.Skill">
+        <id property="skillId" column="SKILL_ID"/>
+        <result property="username" column="USERNAME"/>
+        <result property="skillName" column="SKILL_NAME"/>
+    </resultMap>
+
+    <!-- 기술 등록하기-->
+    <insert id="insertSkill" parameterType="com.example.Loginpj.model.Skill">
+        INSERT INTO DESIGNER_SKILL (
+            SKILL_ID,
+            USERNAME,
+            SKILL_NAME
+        )
+        VALUES (
+            SEQ_DESIGNER_SKILL.NEXTVAL,
+            #{username},
+            #{skillName}
+        )
+    </insert>
+
+    <!-- 사용자별 기술 조회하기 -->
+    <select id="findSkillsByUsername" parameterType="string" resultMap="skillResultMap">
+        SELECT
+            SKILL_ID,
+            USERNAME,
+            SKILL_NAME
+        FROM DESIGNER_SKILL
+        WHERE USERNAME = #{username}
+        ORDER BY SKILL_ID ASC
+    </select>
+
+	<delete id="deleteSkillsByUsername" parameterType="string">
+		DELETE FROM DESIGNER_SKILL
+		WHERE USERNAME = #{username}
+	</delete>
+</mapper>
