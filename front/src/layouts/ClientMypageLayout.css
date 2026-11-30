@@ -47,6 +47,22 @@
     flex-direction: row; /* ← 명시적으로 설정 */
   }
 
+  /* 사이드바 카드: 본문 카드와 높이/여백/모양을 항상 동일하게
+     (다른 CSS의 전역 .sidebar { height: 100vh } 가 덮어쓰는 것 방지) */
+  /* 내용이 적은 페이지도 카드 높이가 같도록 최소 높이 지정 */
+  .client-mypage-layout > .flex-1 {
+    min-height: 70vh;
+  }
+
+  .client-mypage-layout > .sidebar {
+    height: auto;
+    align-self: stretch;
+    margin: 0.7rem 0 0.7rem 0.7rem;
+    box-sizing: border-box;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
   .flex-1 {
     flex: 1;
     padding: 1.5rem;
@@ -105,6 +121,24 @@
   .flex-1 {
     margin: 1rem;
     padding: 1.5rem;
+  }
+
+  /* 모바일: 사이드바 위, 본문 아래로 쌓기 */
+  .client-mypage-layout {
+    flex-direction: column;
+  }
+
+  .client-mypage-layout > .sidebar {
+    width: auto;
+    margin: 0.5rem;
+    box-sizing: border-box;
+    border-radius: 10px;
+  }
+
+  .client-mypage-layout > .flex-1 {
+    min-width: 0;
+    margin: 0.5rem;
+    padding: 1rem;
   }
 }
 

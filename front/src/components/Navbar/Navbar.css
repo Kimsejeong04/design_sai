@@ -346,8 +346,12 @@ a.dropdown-link:active,
 }
 
 @media screen and (max-width: 600px) {
-  .nav-links {
+  /* Clothes.css / Fabric.css 의 .nav-links{display:flex} 가 전역으로 덮어써서 .navbar 로 우선순위 높임 */
+  .navbar .nav-links {
     display: none; /* 모바일에서 상단 메뉴 숨기고 햄버거만 사용 */
+  }
+  .nav-menu {
+    padding: 0 1rem;
   }
   .fullmenu-inner {
     grid-template-columns: 1fr 1fr;

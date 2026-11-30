@@ -35,8 +35,16 @@
   margin-bottom: 10px;
 }
 
+/* 계약 이름 박스를 상태 UI와 같은 너비로 (다른 CSS의 .contract-item{width:90%; margin:0 auto} 덮어쓰기) */
+.contract-with-images > .contract-item {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
 .status-image-container {
-  
+  box-sizing: border-box;
+
   width: 100%; /* ContractItem 너비와 동일 */
   display: flex;
   flex-direction: column;
@@ -45,6 +53,8 @@
 .status-images {
   display: flex;
   width: 100%;               /* 부모 카드 너비에 딱 맞춤 */
+  box-sizing: border-box;
+  overflow: hidden;          /* 박스 밖으로 튀어나가지 않게 */
   align-items: center;       /* 세로 중앙 정렬 */
   gap: 12px;                 /* 이미지 사이 간격 */
   padding: 8px 0;            /* 위아래 여백 */

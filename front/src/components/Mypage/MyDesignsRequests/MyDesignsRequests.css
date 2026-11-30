@@ -9,6 +9,7 @@
   flex: 1;
   padding: 14px 20px;
   font-size: 1.3rem;
+  color: #555;
   background-color: #f2f2f2;
   border: none;
   border-bottom: 3px solid transparent;
@@ -24,6 +25,7 @@
   border-bottom: 3px solid #799fc4;
   font-weight: bold;
   font-size: 1.4rem;
+  color: #fff;
   background-color: #799fc4;
 }
 
@@ -51,7 +53,8 @@ select:focus {
 
 
 .card {
-  width: 220px;
+  width: 100%;
+  box-sizing: border-box;
   padding: 15px;
   border: 1px solid #ddd;
   border-radius: 10px;
@@ -129,12 +132,23 @@ select:focus {
   color: red;
 }
 
+/* 카드가 가로 폭을 꽉 채우도록 그리드로 배치 (오른쪽 공백 제거) */
 .card-container {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 20px;
+  width: 100%;
+}
 
+.card-container > p {
+  grid-column: 1 / -1;
+}
+
+/* 의뢰 탭: 리스트형 (한 줄에 하나씩, 전체 폭) */
+.order-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 

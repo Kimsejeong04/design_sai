@@ -157,8 +157,8 @@ export default function FavoriteDesigners() {
           onChange={(e) => setSortOrder(e.target.value)}
           value={sortOrder}
         >
-          <option value="recent">최근 찜한 순</option>
           <option value="name">이름순</option>
+          <option value="recent">최근순</option>
         </select>
         <div className="fav-actions">
           <button

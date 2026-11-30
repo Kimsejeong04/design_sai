@@ -180,7 +180,6 @@ export default function WrittenReviewContent() {
 
   return (
     <div className="writtenreviewcontent-container">
-      <div className="writtenreviewcontent-title">작성한 후기</div>
       <div className="writtenreviewcontent-itemcontainer">
         {completedContracts.length > 0 ? (
           completedContracts.map((contract) => (
@@ -211,7 +210,7 @@ export default function WrittenReviewContent() {
                 <>
                   <div className="reviewcontract-container">
                       <div className="reviewcontract-containertop">
-                          <div class="datastar-container">
+                          <div className="datastar-container">
                               <div>{contract.finishDate || '미정'}</div>
                               <div>{contract.reviewStar || '별점 없음'}</div>
                           </div>
