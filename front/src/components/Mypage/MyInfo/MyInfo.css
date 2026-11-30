@@ -119,6 +119,8 @@
   border-radius: 6px;
   cursor: pointer;
   color: #333;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .secondary-button:hover {
@@ -128,11 +130,26 @@
 /* 성별 라디오 */
 .radio-group {
   display: flex;
-  gap: 20px;
+  align-items: center;
+  gap: 24px;
+  padding: 4px 0;
 }
 
-.radio-option {
+.myinfo-container .radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
+  cursor: pointer;
+}
+
+.myinfo-container .radio-option input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  accent-color: #799fc4;
 }
 
 /* 회원탈퇴 */
@@ -184,6 +201,32 @@
 
 .save-button:hover {
   background-color: #4a6171;
+}
+
+/* 모바일: 프로필 위, 입력폼 아래 */
+@media screen and (max-width: 768px) {
+  .myinfo-container {
+    padding: 0.5rem;
+  }
+
+  .info-content {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .profile-section {
+    width: 100%;
+  }
+
+  .form-section {
+    width: 100%;
+  }
+
+  .input-with-button .input-field {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 /* 모달 */

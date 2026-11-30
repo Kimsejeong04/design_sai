@@ -15,7 +15,7 @@ const ClientMypageLayout = ({ children, title, breadcrumb, description, icon: Ic
   const location = useLocation();
 
   return (
-    <div className="flex">
+    <div className="flex client-mypage-layout">
       <MypageSidebar />
       <motion.div
         className="flex-1 p-6"

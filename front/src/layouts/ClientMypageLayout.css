@@ -106,5 +106,23 @@
     margin: 1rem;
     padding: 1.5rem;
   }
+
+  /* 모바일: 사이드바 위, 본문 아래로 쌓기 */
+  .client-mypage-layout {
+    flex-direction: column;
+  }
+
+  .client-mypage-layout > .sidebar {
+    width: auto;
+    margin: 0.5rem;
+    box-sizing: border-box;
+    border-radius: 10px;
+  }
+
+  .client-mypage-layout > .flex-1 {
+    min-width: 0;
+    margin: 0.5rem;
+    padding: 1rem;
+  }
 }
 

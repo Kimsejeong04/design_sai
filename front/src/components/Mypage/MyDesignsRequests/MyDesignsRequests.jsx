@@ -203,7 +203,7 @@ const MyDesignsRequests = ({ username: propUsername }) => {
 
               {selectedCategory === 'pattern' && (
                 userFiles.length > 0 ? (
-                  <div className="card-container">
+                  <>
                     {userFiles.map((item) => (
                       <div key={item.fileName} className="card">
                         <img src={`http://localhost:8081/files/view/${item.fileName}`} alt={item.fileName} className="card-image" />
@@ -214,7 +214,7 @@ const MyDesignsRequests = ({ username: propUsername }) => {
                         </p>
                       </div>
                     ))}
-                  </div>
+                  </>
                 ) : (
                   <p>해당 카테고리에 저장된 파일이 없습니다.</p>
                 )
@@ -225,7 +225,7 @@ const MyDesignsRequests = ({ username: propUsername }) => {
 
         {activeTab === 'order' && (
           <div className="tab">
-            <div className="card-container">
+            <div className="order-list">
               {orderItems.length > 0 ? orderItems.map((item) => (
                 <div key={item.requestId} className="order-card" onClick={() => handleOrderCardClick(item)}>
                   <span className="delete-btn" onClick={(e) => handleDeleteOrder(e, item.requestId)}>
