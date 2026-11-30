@@ -3,10 +3,12 @@ package com.example.Loginpj.service;
 import com.example.Loginpj.mapper.UserMapper;
 import com.example.Loginpj.model.User;
 
+import java.util.List;
 import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserService {
@@ -54,5 +56,31 @@ public class UserService {
     public User getUserByUsername(String username) {
     	return userMapper.findByUsername(username);
     }
+    
+    public void updateDesignerProfile(User user) {
+    	userMapper.updateDesignerProfile(user);
+    }
 	
+    public void updatePersonalInfo(User user) {
+    	userMapper.updatePersonalInfo(user);
+    }
+    
+    public void updateProfileImage(String username, String profileImageUrl) {
+        userMapper.updateProfileImage(username, profileImageUrl);
+    }
+    
+    public List<String> getSpecialties(String username) {
+        return userMapper.findSpecialtiesByUsername(username);
+    }
+
+    @Transactional
+    public void updateSpecialties(String username, List<String> specialties) {
+        userMapper.deleteSpecialtiesByUsername(username);
+
+        if (specialties != null) {
+            for (String specialty : specialties) {
+                userMapper.insertSpecialty(username, specialty);
+            }
+        }
+    }
 }

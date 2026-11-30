@@ -1,23 +1,11 @@
-/*package com.example.Loginpj.mapper;
-
-import com.example.Loginpj.model.User;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Insert;
-
-@Mapper
-public interface UserMapper {
-
-    @Select("SELECT * FROM user_info WHERE id = #{id}")
-    User findById(String id);
-
-    @Insert("INSERT INTO user_info (id, passwd, email) VALUES (#{id}, #{passwd}, #{email})")
-    void insertUser(User user);
-}*/
 package com.example.Loginpj.mapper;
 
 import com.example.Loginpj.model.User;
+
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface UserMapper {
@@ -26,4 +14,18 @@ public interface UserMapper {
 	User findByTel(String tel);
 	//Object findByUsername(String username);
     
+	void updateDesignerProfile(User user);
+	void updatePersonalInfo(User user);
+	void updateProfileImage(
+	    @Param("username") String username,
+	    @Param("profileImageUrl") String profileImageUrl
+	);
+	
+	List<String> findSpecialtiesByUsername(String username);
+
+	void deleteSpecialtiesByUsername(String username);
+	void insertSpecialty(
+	    @Param("username") String username,
+	    @Param("specialty") String specialty
+	);
 }

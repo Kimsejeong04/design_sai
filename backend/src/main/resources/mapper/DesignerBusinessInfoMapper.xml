@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.Loginpj.mapper.DesignerBusinessInfoMapper">
+
+    <!-- 사업자 및 계좌 정보 조회 -->
+    <select id="findByUsername"
+            parameterType="string"
+            resultType="com.example.Loginpj.model.DesignerBusinessInfo">
+
+        SELECT
+            USERNAME AS username,
+            BUSINESS_NUMBER AS businessNumber,
+            ACCOUNT_TYPE AS accountType,
+            ACCOUNT_HOLDER AS accountHolder,
+            BANK_NAME AS bankName,
+            ACCOUNT_NUMBER AS accountNumber
+        FROM DESIGNER_BUSINESS_INFO
+        WHERE USERNAME = #{username}
+
+    </select>
+
+    <!-- 사업자 및 계좌 정보 최초 등록 -->
+    <insert id="insertBusinessInfo"
+            parameterType="com.example.Loginpj.model.DesignerBusinessInfo">
+
+        INSERT INTO DESIGNER_BUSINESS_INFO (
+            USERNAME,
+            BUSINESS_NUMBER,
+            ACCOUNT_TYPE,
+            ACCOUNT_HOLDER,
+            BANK_NAME,
+            ACCOUNT_NUMBER
+        )
+        VALUES (
+            #{username},
+            #{businessNumber},
+            #{accountType},
+            #{accountHolder},
+            #{bankName},
+            #{accountNumber}
+        )
+
+    </insert>
+
+    <!-- 사업자 및 계좌 정보 수정 -->
+    <update id="updateBusinessInfo"
+            parameterType="com.example.Loginpj.model.DesignerBusinessInfo">
+
+        UPDATE DESIGNER_BUSINESS_INFO
+        SET
+            BUSINESS_NUMBER = #{businessNumber},
+            ACCOUNT_TYPE = #{accountType},
+            ACCOUNT_HOLDER = #{accountHolder},
+            BANK_NAME = #{bankName},
+            ACCOUNT_NUMBER = #{accountNumber}
+        WHERE USERNAME = #{username}
+
+    </update>
+
+</mapper>

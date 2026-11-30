@@ -1,9 +1,11 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import axios from "axios";
 
 export default function ProfileSection() {
   /* ---------------- 상태 ---------------- */
   const fileInputRef = useRef(null);
   const [preview, setPreview] = useState("/image/default-profile.png");
+  const [profileImageFile, setProfileImageFile] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [nickname, setNickname] = useState("");
@@ -14,7 +16,10 @@ export default function ProfileSection() {
   /* ---------------- 프로필 이미지 ---------------- */
   const handleImageChange = (e) => {
     const file = e.target.files[0];
+
     if (file) {
+      setProfileImageFile(file);
+
       const reader = new FileReader();
       reader.onloadend = () => setPreview(reader.result);
       reader.readAsDataURL(file);
@@ -39,20 +44,54 @@ export default function ProfileSection() {
   };
 
   /* ---------------- 저장 / 취소 ---------------- */
-  const handleSave = () => {
-    if (!nickname) {
-      alert("닉네임은 필수입니다.");
+  const handleSave = async () => {
+    if (!bio.trim()) {
+      alert("자기소개를 입력해 주세요.");
       return;
     }
-    const payload = {
-      nickname,
-      bio,
-      region,
-      specialties,
-    };
-    console.log("저장할 데이터:", payload);
-    alert("저장 완료!");
-    // TODO: 서버 저장 API 연동
+
+    try {
+      // 프로필 이미지 업로드
+      if (profileImageFile) {
+        const formData = new FormData();
+        formData.append("profileImage", profileImageFile);
+
+        const imageResponse = await axios.post(
+          "http://localhost:8081/api/profile-image",
+          formData,
+          { withCredentials: true }
+        );
+
+        setPreview(
+          `http://localhost:8081${imageResponse.data.profileImageUrl}`
+        );
+
+        setProfileImageFile(null);
+      }
+
+      // 기존 프로필 정보 저장
+      const payload = {
+        introduction: bio,
+        region: region,
+      };
+
+      await axios.put(
+        "http://localhost:8081/api/profile",
+        payload,
+        { withCredentials: true }
+      );
+
+      await axios.put(
+        "http://localhost:8081/api/profile/specialties",
+        specialties,
+        { withCredentials: true}
+      );
+
+      alert("프로필 수정이 완료되었습니다.");
+    } catch (error) {
+      console.error("프로필 수정 실패:", error);
+      alert("프로필 수정에 실패했습니다.");
+    }
   };
 
   const handleCancel = () => {
@@ -61,6 +100,47 @@ export default function ProfileSection() {
     setRegion("");
     setSpecialties([]);
   };
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        // 1. 현재 로그인한 사용자 정보 조회
+        const userResponse = await axios.get(
+          "http://localhost:8081/api/user",
+          { withCredentials: true }
+        );
+
+        const username = userResponse.data.username;
+
+        // 2. 로그인한 사용자의 프로필 조회
+        const profileResponse = await axios.get(
+          `http://localhost:8081/api/profile/${username}`,
+          { withCredentials: true }
+        );
+
+        setBio(profileResponse.data.introduction || "");
+        setRegion(profileResponse.data.region || "");
+
+        setPreview(
+          profileResponse.data.profileImageUrl
+          ? `http://localhost:8081${profileResponse.data.profileImageUrl}`
+          : "/image/default-profile.png"
+        );
+
+        const specialtyResponse = await axios.get(
+          "http://localhost:8081/api/profile/specialties",
+          { withCredentials: true }
+        );
+
+        setSpecialties(specialtyResponse.data || []);
+
+      } catch (error) {
+        console.error("프로필 조회 실패:", error);
+      }
+    };
+
+    fetchProfile();
+  }, []);
 
   /* ---------------- UI ---------------- */
   return (

@@ -235,6 +235,72 @@ public class UserController {
         return ResponseEntity.ok(allSessionsData);
     }
 
+    // 로그인한 사용자 개인정보 조회
+    @GetMapping("/personal-info")
+    public ResponseEntity<?> getPersonalInfo(HttpSession session) {
+
+        String username = (String) session.getAttribute("username");
+
+        if (username == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "로그인이 필요합니다."));
+        }
+
+        User user = userService.getUserByUsername(username);
+
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Map<String, Object> personalInfo = new HashMap<>();
+
+        personalInfo.put("name", user.getName());
+        personalInfo.put("email", user.getEmail());
+        personalInfo.put("tel", user.getTel());
+        personalInfo.put("birthdate", user.getBirthdate());
+        personalInfo.put("gender", user.getGender());
+        personalInfo.put("usertype", user.getUsertype());
+
+        return ResponseEntity.ok(personalInfo);
+    }
+    
+    // 로그인한 사용자 개인정보 수정
+    @PutMapping("/personal-info")
+    public ResponseEntity<?> updatePersonalInfo(
+            @RequestBody Map<String, String> request,
+            HttpSession session) {
+
+        String username = (String) session.getAttribute("username");
+
+        if (username == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "로그인이 필요합니다."));
+        }
+
+        User user = new User();
+        user.setUsername(username);
+        user.setName(request.get("name"));
+        user.setEmail(request.get("email"));
+        user.setTel(request.get("tel"));
+        user.setBirthdate(request.get("birthdate"));
+
+        String gender = request.get("gender");
+
+        if ("여성".equals(gender)) {
+            gender = "female";
+        } else if ("남성".equals(gender)) {
+            gender = "male";
+        }
+
+        user.setGender(gender);
+
+        userService.updatePersonalInfo(user);
+
+        return ResponseEntity.ok(
+                Map.of("message", "개인정보가 수정되었습니다.")
+        );
+    }
+    
     // 세션 존재 여부 확인
     @GetMapping("/checkSession")
     public ResponseEntity<?> checkSession(HttpSession session) {
@@ -296,6 +362,35 @@ public class UserController {
 	            .body(resource);
 	}
 	
+	// 디자이너 프로필 수정
+	@PutMapping("/profile")
+	public ResponseEntity<?> updateDesignerProfile(
+	        @RequestBody User profileData,
+	        HttpSession session) {
+
+	    // 로그인 여부 확인
+	    String username = (String) session.getAttribute("username");
+
+	    if (username == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of("message", "로그인이 필요합니다."));
+	    }
+
+	    // 수정할 사용자 정보 설정
+	    User user = new User();
+	    user.setUsername(username);
+	    user.setProfileImageUrl(profileData.getProfileImageUrl());
+	    user.setIntroduction(profileData.getIntroduction());
+	    user.setCareerPeriod(profileData.getCareerPeriod());
+	    user.setRegion(profileData.getRegion());
+
+	    userService.updateDesignerProfile(user);
+
+	    return ResponseEntity.ok(
+	            Map.of("message", "프로필 수정이 완료되었습니다.")
+	    );
+	}
+	
 	@GetMapping("/profile/{username}")
 	public ResponseEntity<?> getDesignerProfile(
 			@PathVariable("username") String username) {
@@ -311,7 +406,126 @@ public class UserController {
 	    profile.put("name", user.getName());
 	    profile.put("usertype", user.getUsertype());
 	    profile.put("profileImageUrl", user.getProfileImageUrl());
+	    profile.put("introduction", user.getIntroduction());
+	    profile.put("careerPeriod", user.getCareerPeriod());
+	    profile.put("region", user.getRegion());
 
 	    return ResponseEntity.ok(profile);
+	}
+	
+	// 프로필 이미지 변경
+	@PostMapping(value = "/profile-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<?> updateProfileImage(
+	        @RequestPart("profileImage") MultipartFile profileImage,
+	        HttpSession session) {
+
+	    String username = (String) session.getAttribute("username");
+
+	    if (username == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of("message", "로그인이 필요합니다."));
+	    }
+
+	    if (profileImage == null || profileImage.isEmpty()) {
+	        return ResponseEntity.badRequest()
+	                .body(Map.of("message", "이미지 파일을 선택해 주세요."));
+	    }
+
+	    if (profileImage.getContentType() == null
+	            || !profileImage.getContentType().startsWith("image/")) {
+	        return ResponseEntity.badRequest()
+	                .body(Map.of("message", "이미지 파일만 업로드할 수 있습니다."));
+	    }
+
+	    if (profileImage.getSize() > 5 * 1024 * 1024) {
+	        return ResponseEntity.badRequest()
+	                .body(Map.of("message", "프로필 사진은 5MB 이하만 가능합니다."));
+	    }
+
+	    try {
+	        Files.createDirectories(PROFILE_UPLOAD_DIR);
+
+	        String originalFilename = profileImage.getOriginalFilename();
+	        String extension = "";
+
+	        if (originalFilename != null) {
+	            int dotIndex = originalFilename.lastIndexOf(".");
+	            if (dotIndex >= 0) {
+	                extension = originalFilename.substring(dotIndex).toLowerCase();
+	            }
+	        }
+
+	        String fileName = UUID.randomUUID() + extension;
+
+	        Path filePath = PROFILE_UPLOAD_DIR.resolve(fileName).normalize();
+
+	        if (!filePath.startsWith(PROFILE_UPLOAD_DIR)) {
+	            return ResponseEntity.badRequest()
+	                    .body(Map.of("message", "잘못된 파일 경로입니다."));
+	        }
+
+	        profileImage.transferTo(filePath.toFile());
+
+	        String profileImageUrl = "/api/profile-images/" + fileName;
+
+	        userService.updateProfileImage(username, profileImageUrl);
+
+	        return ResponseEntity.ok(
+	                Map.of(
+	                        "message", "프로필 이미지 변경이 완료되었습니다.",
+	                        "profileImageUrl", profileImageUrl
+	                )
+	        );
+
+	    } catch (IOException e) {
+	        e.printStackTrace();
+
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body(Map.of("message", "프로필 이미지 저장에 실패했습니다."));
+	    } catch (Exception e) {
+	        e.printStackTrace();
+
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body(Map.of("message", "프로필 이미지 변경 중 오류가 발생했습니다."));
+	    }
+	}
+	
+	@GetMapping("/profile/specialties")
+	public ResponseEntity<?> getSpecialties(HttpSession session) {
+
+	    String username = (String) session.getAttribute("username");
+
+	    if (username == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of("message", "로그인이 필요합니다."));
+	    }
+
+	    return ResponseEntity.ok(
+	            userService.getSpecialties(username)
+	    );
+	}
+	
+	@PutMapping("/profile/specialties")
+	public ResponseEntity<?> updateSpecialties(
+	        @RequestBody java.util.List<String> specialties,
+	        HttpSession session) {
+
+	    String username = (String) session.getAttribute("username");
+
+	    if (username == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of("message", "로그인이 필요합니다."));
+	    }
+
+	    if (specialties == null || specialties.size() > 3) {
+	        return ResponseEntity.badRequest()
+	                .body(Map.of("message", "전문분야는 최대 3개까지 선택할 수 있습니다."));
+	    }
+
+	    userService.updateSpecialties(username, specialties);
+
+	    return ResponseEntity.ok(
+	            Map.of("message", "수정이 완료되었습니다.")
+	    );
 	}
 }

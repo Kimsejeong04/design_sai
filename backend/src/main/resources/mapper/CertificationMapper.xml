@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.Loginpj.mapper.CertificationMapper">
+    <resultMap id="certificationResultMap"
+               type="com.example.Loginpj.model.Certification">
+
+        <id property="certificationId" column="CERTIFICATION_ID"/>
+
+        <result property="username" column="USERNAME"/>
+        <result property="certificationName" column="CERTIFICATION_NAME"/>
+        <result property="issuingAgency" column="ISSUING_AGENCY"/>
+        <result property="acquiredDate" column="ACQUIRED_DATE"/>
+        <result property="evidenceFileUrl" column="EVIDENCE_FILE_URL"/>
+
+    </resultMap>
+
+
+    <!-- 자격증 등록 -->
+    <insert id="insertCertification"
+            parameterType="com.example.Loginpj.model.Certification">
+
+        INSERT INTO DESIGNER_CERTIFICATION (
+            CERTIFICATION_ID,
+            USERNAME,
+            CERTIFICATION_NAME,
+            ISSUING_AGENCY,
+            ACQUIRED_DATE,
+            EVIDENCE_FILE_URL
+        )
+        VALUES (
+            SEQ_DESIGNER_CERTIFICATION.NEXTVAL,
+            #{username},
+            #{certificationName},
+            #{issuingAgency},
+            #{acquiredDate},
+            #{evidenceFileUrl, jdbcType=VARCHAR}
+        )
+
+    </insert>
+
+
+    <!-- 사용자별 자격증 조회 -->
+    <select id="findCertificationsByUsername"
+            parameterType="string"
+            resultMap="certificationResultMap">
+
+        SELECT
+            CERTIFICATION_ID,
+            USERNAME,
+            CERTIFICATION_NAME,
+            ISSUING_AGENCY,
+            ACQUIRED_DATE,
+            EVIDENCE_FILE_URL
+        FROM DESIGNER_CERTIFICATION
+        WHERE USERNAME = #{username}
+        ORDER BY ACQUIRED_DATE DESC
+
+    </select>
+
+</mapper>

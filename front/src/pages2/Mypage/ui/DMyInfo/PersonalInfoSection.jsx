@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 export default function PersonalInfoSection() {
   const [form, setForm] = useState({
@@ -16,31 +17,190 @@ export default function PersonalInfoSection() {
     accountBack: "",
   });
 
+  const [hasBusinessInfo, setHasBusinessInfo] = useState(false);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSave = () => {
-    console.log("저장할 개인정보:", form);
-    alert("개인정보 저장 완료!");
+  useEffect(() => {
+    const fetchPersonalInfo = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost:8081/api/personal-info",
+          { withCredentials: true }
+        );
+
+        setForm((prev) => ({
+          ...prev,
+          name: response.data.name || "",
+          email: response.data.email || "",
+          phone: response.data.tel || "",
+          birth: response.data.birthdate || "",
+          gender:
+            response.data.gender === "female"
+              ? "여성"
+              : response.data.gender === "male"
+              ? "남성"
+              : "",
+        }));
+
+        console.log("개인정보 조회 성공:", response.data);
+      } catch (error) {
+        console.error("개인정보 조회 실패:", error);
+      }
+    };
+
+    fetchPersonalInfo();
+  }, []);
+
+  useEffect(() => {
+    const fetchBusinessInfo = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost:8081/api/designer-business-info",
+          { withCredentials: true }
+        );
+
+        setHasBusinessInfo(
+          !!response.data.username
+        );
+
+        const accountNumber = response.data.accountNumber || "";
+        const [accountFront, accountBack = ""] = accountNumber.split("-");
+
+        setForm((prev) => ({
+          ...prev,
+          businessNumber: response.data.businessNumber || "",
+          accountType: response.data.accountType || "",
+          accountName: response.data.accountHolder || "",
+          bank: response.data.bankName || "",
+          accountFront,
+          accountBack,
+        }));
+
+        console.log("사업자 및 계좌 정보 조회 성공:", response.data);
+      } catch (error) {
+        console.error("사업자 및 계좌 정보 조회 실패:", error);
+      }
+    };
+
+    fetchBusinessInfo();
+  }, []);
+
+  
+  const handleSave = async () => {
+    try {
+      // 1. 개인정보 수정
+      const response = await axios.put(
+        "http://localhost:8081/api/personal-info",
+        {
+          name: form.name,
+          email: form.email,
+          tel: form.phone,
+          birthdate: form.birth,
+          gender:
+            form.gender === "여성"
+              ? "female"
+              : form.gender === "남성"
+              ? "male"
+              : "",
+        },
+        { withCredentials: true }
+      );
+
+      // 2. 사업자 및 계좌 정보
+      const businessInfo = {
+        businessNumber: form.businessNumber,
+        accountType: form.accountType,
+        accountHolder: form.accountName,
+        bankName: form.bank,
+        accountNumber: [form.accountFront, form.accountBack]
+          .filter(Boolean)
+          .join("-"),
+      };
+
+      const businessResponse = hasBusinessInfo
+        ? await axios.put(
+            "http://localhost:8081/api/designer-business-info",
+            businessInfo,
+            { withCredentials: true }
+          )
+        : await axios.post(
+            "http://localhost:8081/api/designer-business-info",
+            businessInfo,
+            { withCredentials: true }
+          );
+
+      setHasBusinessInfo(true);
+
+      alert(businessResponse.data.message);
+    } catch (error) {
+      console.error("정보 저장 실패:", error);
+      alert("정보 저장에 실패했습니다.");
+    }
   };
 
-  const handleCancel = () => {
-    setForm({
-      name: "",
-      email: "",
-      password: "",
-      phone: "",
-      birth: "",
-      gender: "",
-      businessNumber: "",
-      accountType: "",
-      accountName: "",
-      bank: "",
-      accountFront: "",
-      accountBack: "",
-    });
+
+  
+  const handleCancel = async () => {
+    const isConfirmed = window.confirm(
+      "변경한 내용을 취소하시겠습니까?"
+    );
+
+    if (!isConfirmed) {
+      return;
+    }
+
+    try {
+      // 1. 개인정보 다시 조회
+      const personalResponse = await axios.get(
+        "http://localhost:8081/api/personal-info",
+        { withCredentials: true }
+      );
+
+      const personalData = personalResponse.data;
+
+      // 2. 정보 다시 조회
+      const businessResponse = await axios.get(
+        "http://localhost:8081/api/designer-business-info",
+        { withCredentials: true }
+      );
+
+      const businessData = businessResponse.data || {};
+      const accountNumber = businessData.accountNumber || "";
+      const [accountFront, accountBack = ""] =
+        accountNumber.split("-");
+
+      // 3. DB에 저장된 값으로 복원
+      setForm({
+        name: personalData.name || "",
+        email: personalData.email || "",
+        password: "",
+        phone: personalData.tel || "",
+        birth: personalData.birthdate || "",
+        gender:
+          personalData.gender === "female"
+            ? "여성"
+            : personalData.gender === "male"
+            ? "남성"
+            : "",
+        businessNumber: businessData.businessNumber || "",
+        accountType: businessData.accountType || "",
+        accountName: businessData.accountHolder || "",
+        bank: businessData.bankName || "",
+        accountFront,
+        accountBack,
+      });
+
+      setHasBusinessInfo(!!businessData.username);
+      alert("변경 사항이 취소되었습니다.")
+
+    } catch (error) {
+      console.error("정보 복원 실패:", error);
+      alert("저장된 정보를 불러오지 못했습니다.");
+    }
   };
 
   return (
@@ -230,10 +390,10 @@ export default function PersonalInfoSection() {
 
       {/* 버튼 */}
       <div className="action-buttons">
-        <button className="save-button" onClick={handleSave}>
+        <button type="button" className="save-button" onClick={handleSave}>
           저장
         </button>
-        <button className="cancel-button" onClick={handleCancel}>
+        <button type="button" className="cancel-button" onClick={handleCancel}>
           취소
         </button>
       </div>
