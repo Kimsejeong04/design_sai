@@ -8,13 +8,15 @@ import Delivery from "./ui/Delivery/DeliveryPage"
 const Layout = styled.div`
   display: flex;
   min-height: 100vh; /* 전체 화면 높이 활용 */
+  @media (max-width: 768px) { flex-direction: column; }
 `;
 
 // 사이드바 영역 (고정 너비)
 const Left = styled.div`
-  width: 400px; /* 고정 너비 */
+  width: 300px; flex-shrink: 0; /* 고정 너비 */
   transition: width 0.3s ease-in-out; /* 부드러운 전환 */
   
+  @media (max-width: 768px) { width: 100%; }
 `;
 
 // 콘텐츠 영역 (남은 공간 채움)

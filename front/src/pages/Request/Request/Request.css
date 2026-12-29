@@ -11,20 +11,35 @@
   padding-top: 48px;
 }
 
+/* 창이 1200px보다 좁아도 옆으로 삐져나오지 않게: 고정 width → 100% + max-width */
 .clientrequest-titlecontainer {
   display: flex;
-  width: 1200px;
+  width: 100%;
+  max-width: 1200px;
+  box-sizing: border-box;
+  padding: 0 20px 20px;
+  gap: 16px;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 20px;
   border-bottom: 1px solid #EEE9E9;
+}
+
+/* 제목 옆 검색창 래퍼: 좁은 화면에서는 줄바꿈 + 폭 100% */
+.clientrequest-titlecontainer > div {
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 420px;
 }
 
 .cientrequest-titlecontainer2 {
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
-  width: 1200px;
+  width: 100%;
+  max-width: 1200px;
+  box-sizing: border-box;
+  padding: 0 20px;
 }
 
 .clientrequest-titlecontainer h1 {

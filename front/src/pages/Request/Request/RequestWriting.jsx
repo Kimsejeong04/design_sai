@@ -741,7 +741,9 @@ const filteredDesigns = designs.filter((item) => item.category === selectedCateg
           </Content>
 
           {/* 🎨 align-items를 지워서 다른 Content들과 정렬(center)을 통일합니다 */}
-          <Content> 
+          <Content style={{ alignItems: "flex-start" }}>
+            {/* 다른 줄과 똑같이 왼쪽에 라벨을 두고, 입력칸(높이 48px) 가운데에 맞춤 */}
+            <RequiredLabel required style={{ lineHeight: "48px" }}>카테고리</RequiredLabel>
             {/* <RequiredLabel required>카테고리</RequiredLabel>
             <TagManager
               placeholder="카테고리"

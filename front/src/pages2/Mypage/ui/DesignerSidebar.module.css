@@ -1,14 +1,24 @@
 /* DesignerSidebar.module.css */
 
 .container {
-  width: 15.625rem; /* 250px */
-  height: 80%; /* 사이드바 높이 */
+  box-sizing: border-box;
+  width: calc(100% - 2rem); /* 사이드바 칸(300px)을 꽉 채움 */
+  height: calc(100% - 4rem); /* 본문 영역 높이를 따라가서 아래 끝이 맞음 */
+  min-height: 30rem;
   background-color: #fff;
-  padding: 1.5rem; 
+  padding: 1.5rem;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
   font-family: 'Noto Sans KR', sans-serif;
   border-radius: 1.25rem;
-  margin: 2.0rem; /* 화면 모서리와 여유 주기 */
+  margin: 2rem 1rem; /* 본문(margin 2rem)과 위아래 맞춤 */
+}
+
+@media (max-width: 768px) {
+  .container {
+    height: auto; /* 모바일에서는 위에 가로로 쌓임 */
+    min-height: 0;
+    margin: 1rem;
+  }
 }
 
 .title {

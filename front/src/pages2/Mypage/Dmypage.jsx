@@ -16,9 +16,8 @@ const Layout = styled.div`
 
 // 사이드바 영역 (고정 너비)
 const Left = styled.div`
-  width: 350px;                              // 🔧 변경: 너비 조정
-  background-color: #ffffff;                 // 🔧 변경: 흰색 배경
-  box-shadow: 2px 0 8px rgba(0,0,0,0.1);     // 🔧 변경: 그림자 추가
+  width: 300px; flex-shrink: 0;                              // 🔧 변경: 너비 조정
+  /* 사이드바 칸 자체의 흰 배경/그림자 제거: 사이드바 카드 뒤에 흰 띠로 보이던 문제 */
   transition: width 0.3s ease-in-out;
   @media (max-width: 768px) {                 // 🔧 변경: 모바일 반응형
     display: none;
@@ -28,6 +27,11 @@ const Left = styled.div`
 // 콘텐츠 영역 (남은 공간 채움)
 const Right = styled.div`
   flex: 1;
+  min-width: 0;
+  display: flex;                             // 안쪽 상자가 남은 높이를 채우게
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 2rem 2rem 2rem 0;                  // 사이드바와 위아래 맞춤
   background-color: #ffffff;
   padding: 2rem;                             // 🔧 변경: 패딩 확장
   box-shadow: -2px 0 8px rgba(0, 0, 0, 0.05); // 🔧 변경: 그림자 반전
@@ -42,25 +46,95 @@ const Text = styled.p`
 `;
 
 const Portfolio = styled.div`
+  box-sizing: border-box;
   width: 100%;
-  max-width: 800px;                          // 🔧 변경: 최대 너비
-  margin: 1.5rem 0;                          // 🔧 변경: 상하 마진
-  padding: 1.5rem;                           // 🔧 변경: 내부 여백 추가
-  background: #ffffff;                       // 🔧 변경: 배경색 유지
-  border: 2px solid #e0e0e0;                 // 🔧 변경: 테두리 색상 연하게
-  border-radius: 0.75rem;                    // 🔧 변경: 반경 조정
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);   // 🔧 변경: 그림자 추가
+  max-width: 100%;
+  margin: 0.5rem 0 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e3e9ef;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(121, 159, 196, 0.12);
 `;
 
 const Img = styled.img`
   width: 100%;
   max-width: 300px;
-  height: auto;                              // 🔧 변경: 높이 자동
-  object-fit: cover;                         // 🔧 변경: 비율 유지
+  height: auto;
+  object-fit: cover;
+`;
+
+/* 섹션 제목 줄 ("내 포트폴리오" + 안내) */
+const SectionHead = styled.div`
+  margin-bottom: 0.75rem;
+  h3 { margin: 0; font-size: 1.15rem; color: #2c2f31; }
+  p { margin: 0.25rem 0 0; font-size: 0.9rem; color: #8a94a0; }
+`;
+
+/* 카드 안: 왼쪽 이미지 | 오른쪽 설명 */
+const CardGrid = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  @media (max-width: 1150px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+const InfoColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.75rem;
+  min-width: 0;
+`;
+
+const InfoLabel = styled.span`
+  align-self: flex-start;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: #eaf1f8;
+  color: #799FC4;
+  font-size: 0.8rem;
+  font-weight: 700;
+`;
+
+const InfoText = styled.p`
+  margin: 0;
+  flex: 1;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #333333;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+`;
+
+const ButtonRow = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+`;
+
+/* 등록된 포트폴리오가 없을 때 */
+const EmptyBox = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
+  margin: 0.5rem 0 1.5rem;
+  border: 2px dashed #cfdbe8;
+  border-radius: 1rem;
+  background: #f8fafc;
+  text-align: center;
+  color: #8a94a0;
 `;
 
 const Button = styled(NextButtonUI)`
   display: inline-block;
+  width: auto;                               // 고정 폭 때문에 글자가 잘리던 문제
+  min-width: 120px;
+  white-space: nowrap;
   padding: 0.75rem 1.5rem;                   // 🔧 변경: 내부 여백
   font-size: 1rem;
   border: 2px solid #799FC4;                 // 🔧 변경: 테두리 색상
@@ -84,29 +158,44 @@ const EditButton = styled(Button)`
   }
 `;
 
-const PortfolioLeftSection = styled.div`
-  display: flex;
-  flex-direction: column;                    // 🔧 변경: 세로 정렬
-  gap: 1.5rem;                               // 🔧 변경: 간격 확대
-  align-items: flex-start;
-  @media (min-width: 600px) {                // 🔧 변경: 데스크톱 레이아웃
-    flex-direction: row;
-    align-items: center;
-  }
-`;
-
-const TextContainer = styled.div`       // 🔧 변경: p -> div
-  flex: 2;
-  color: #444444;                          // 🔧 변경: 텍스트 컬러
-`;
-
 const CarouselContainer = styled.div`
   position: relative;
   width: 100%;
-  max-width: 300px;
-  overflow: hidden;                        // 🔧 변경: 오버플로우 처리
-  border-radius: 0.75rem;                  // 🔧 변경: 반경 추가
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);   // 🔧 변경: 그림자
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f1f5f9;
+  @media (max-width: 1150px) {
+    aspect-ratio: 16 / 10;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+`;
+
+const NoImage = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 200px;
+  height: 100%;
+  background: #f1f5f9;
+  color: #a7b3c0;
+  font-size: 0.95rem;
+`;
+
+const ImageCounter = styled.span`
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.8rem;
 `;
 
 const ArrowButton = styled.button`
@@ -210,49 +299,56 @@ const fetchPosts = async () => {
           <Button to='/designer/Portfolio'>포트폴리오 등록하기</Button>
           </Portfolio> */}
            <Content>
-           <Text>내 포트폴리오</Text>
+          <SectionHead>
+            <h3>내 포트폴리오</h3>
+            <p>등록한 포트폴리오는 의뢰인에게 노출돼요.</p>
+          </SectionHead>
           {posts.length > 0 ? (
             <Portfolio key={posts[0].id || posts[0].postnum}>
-              <PortfolioLeftSection>
-                <TextContainer>
-                  <Text>디자이너 설명</Text>
-                  <Text>{posts[0].contents}</Text>
-
-                </TextContainer>
+              <CardGrid>
                 {posts[0].files.length > 0 ? (
                   <CarouselContainer>
-                    <PrevButton onClick={handlePrev}>&larr;</PrevButton>
-                    <Img
+                    <img
                       src={posts[0].files[currentImageIndex]}
                       alt={`포트폴리오 이미지 ${currentImageIndex + 1}`}
                       onError={() => console.error(`이미지 로드 실패: ${posts[0].files[currentImageIndex]}`)}
                     />
-                    <NextButton onClick={handleNext}>&rarr;</NextButton>
+                    {posts[0].files.length > 1 && (
+                      <>
+                        <PrevButton onClick={handlePrev}>&larr;</PrevButton>
+                        <NextButton onClick={handleNext}>&rarr;</NextButton>
+                        <ImageCounter>
+                          {currentImageIndex + 1} / {posts[0].files.length}
+                        </ImageCounter>
+                      </>
+                    )}
                   </CarouselContainer>
                 ) : (
-                  <Text style={{ opacity: 0.2 }}>이미지가 없습니다</Text>
+                  <NoImage>등록된 이미지가 없습니다</NoImage>
                 )}
-                <EditButton
-                  onClick={() =>
-                    navigate("/designer/Portfolio", { state: { editPost: posts[0] } })
-                  }
-                >
-                  수정하기
-                </EditButton>
-              </PortfolioLeftSection>
+                <InfoColumn>
+                  <InfoLabel>디자이너 설명</InfoLabel>
+                  <InfoText>{posts[0].contents || "등록된 설명이 없습니다."}</InfoText>
+                  <ButtonRow>
+                    <EditButton
+                      onClick={() =>
+                        navigate("/designer/Portfolio", { state: { editPost: posts[0] } })
+                      }
+                    >
+                      수정하기
+                    </EditButton>
+                  </ButtonRow>
+                </InfoColumn>
+              </CardGrid>
             </Portfolio>
           ) : (
-          <Portfolio>
-            <Text style={{ opacity: 0.2 }}>
-              포트폴리오를 등록해 나의 디자인을 노출시켜보세요
-            </Text>
-            <Img
-              src={hoddi}
-              alt="포트폴리오 아이콘"
-              style={{ width: '50%', height: '50%' }}
-            />
-            <Button to="/designer/Portfolio">등록하기</Button>
-          </Portfolio>
+            <EmptyBox>
+              <Img src={hoddi} alt="포트폴리오 아이콘" style={{ maxWidth: 120, opacity: 0.85 }} />
+              <p style={{ margin: 0 }}>
+                포트폴리오를 등록해 나의 디자인을 노출시켜보세요
+              </p>
+              <EditButton to="/designer/Portfolio">포트폴리오 등록하기</EditButton>
+            </EmptyBox>
           )}
         </Content>
       </Right>

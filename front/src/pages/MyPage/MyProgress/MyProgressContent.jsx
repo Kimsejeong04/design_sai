@@ -1,3 +1,4 @@
+import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./MyProgressContent.css";
 import { useState, useEffect } from "react";
 import axios from "axios";
@@ -119,22 +120,46 @@ async function fetchContracts() {
     <div>
       <div className="progress-container">
         <div className="progress-title"></div>
+
+        {/* 상단 검색 + 단계 필터 */}
+        <div className="progress-toolbar">
+          <div className="progress-search">
+            <i className="fas fa-search progress-search-icon"></i>
+            <input
+              type="text"
+              placeholder="계약 제목 검색"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <select
+            className="progress-select"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="전체">전체 단계</option>
+            {allStatuses.map((status) => (
+              <option key={status} value={status}>{status}</option>
+            ))}
+          </select>
+        </div>
+
         <div className="progress-content">
           <div className="progress-contract">
             {filteredContracts.length > 0 ? (
               filteredContracts.map((contract) => (
                 <div key={contract.id} className="contract-with-images">
                   <ContractItem
-                    key={contract.contractId}
+                    key={contract.id}
                     contract={contract}
-                    onToggleStar={() => handleToggleStar(contract.contractId)}
+                    onToggleStar={() => handleToggleStar(contract.id)}
                   />
                   <div className="status-image-container">
                     <div className="status-images">
                       {allStatuses.map((status, index) => {
                         const isActive = contract.step === index;
                         return (
-                          <div key={status} className="status-item">
+                          <div key={status} className={`status-item ${isActive ? "active" : ""}`}>
                             <img
                               src={statusImages[status]}
                               alt={`${status} 상태 이미지`}

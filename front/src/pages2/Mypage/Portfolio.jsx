@@ -12,10 +12,12 @@ import axios from "axios";
 const Layout = styled.div`
   display: flex;
   min-height: 100vh;
+  @media (max-width: 768px) { flex-direction: column; }
 `;
 
 const Left = styled.div`
-  width: 400px;
+  width: 300px; flex-shrink: 0;
+  @media (max-width: 768px) { width: 100%; }
 `;
 
 const Right = styled.div`

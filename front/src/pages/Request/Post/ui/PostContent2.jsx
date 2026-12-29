@@ -1,76 +1,67 @@
 import React from "react";
 import styled from "styled-components";
-import { ButtonCategory } from "../../../../components";
 
+/* 의뢰 기본 정보: 라벨(작게) + 값(크게) 카드 4개 */
 const List = styled.div`
   width: 100%;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
 `;
 
 const Container = styled.div`
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 6px;
   background-color: white;
   border: 1px solid #E5E0E0;
   border-radius: 12px;
-  height: 76px;
   box-sizing: border-box;
-  padding: 0 20px;
+  padding: 16px 20px;
 `;
 
-
-const Text = styled.p`
-  display: flex;
-  justify-content: flex-start;
-  align-items: center; /* 수직 중앙 정렬 */
-  margin: 0;
-  font-size : 18px;
+const Label = styled.span`
+  font-size: 13px;
   font-weight: 600;
+  color: #799fc4;
+`;
+
+const Value = styled.p`
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
   color: #262323;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 `;
 
-const ButtonContainer = styled.div`
-display:flex;
-align-items: center;
+const Empty = styled(Value)`
+  font-weight: 400;
+  color: #b4afaf;
 `;
 
+const items = [
+  { label: "카테고리", key: "categoryTags" },
+  { label: "원하는 스타일", key: "style" },
+  { label: "희망 금액", key: "amount" },
+  { label: "희망 마감기한", key: "deadline" },
+];
 
-export default function PostContent2({data}) {
+export default function PostContent2({ data = {} }) {
   return (
     <List>
-    <Container>
-    <Text>{data?.categoryTags || "카테고리"}</Text>
-     <ButtonContainer>
-     <ButtonCategory categoryTags={data?.categoryTags}/>
-     </ButtonContainer>
-    </Container>
-
-    <Container>
-    <Text>{data?.style || "원하는스타일"}</Text>
-    <ButtonContainer>
-    <ButtonCategory style={data?.style}/>
-    </ButtonContainer>
-    </Container>
-
-    <Container>
-    <Text>{data?.amount || "원하는 금액"}</Text>
-    <ButtonContainer>
-    <ButtonCategory amount={data.amount} label="가격"/>
-    </ButtonContainer>
-    </Container>
-
-    <Container>
-    <Text>{data?.deadline || "희망 마감기한"}</Text>
-    <ButtonContainer>
-    <ButtonCategory deadline={data.deadline} label="날짜"/>
-    </ButtonContainer>
-    </Container>
-
-
+      {items.map(({ label, key }) => {
+        const raw = data?.[key];
+        const value = Array.isArray(raw) ? raw.join(", ") : raw;
+        return (
+          <Container key={key}>
+            <Label>{label}</Label>
+            {value ? <Value>{value}</Value> : <Empty>미입력</Empty>}
+          </Container>
+        );
+      })}
     </List>
   );
 }
