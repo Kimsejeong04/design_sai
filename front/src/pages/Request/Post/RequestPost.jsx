@@ -17,34 +17,9 @@ const PageWrapper = styled.div`
   box-sizing: border-box;
 `;
 
-const Content = styled.div`
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  justify-content: space-between; /* 왼쪽과 오른쪽 컨테이너를 양 끝으로 */
-`;
-
-const Left = styled.div`
-  flex: 1.2;  /* 왼쪽을 좀 더 넓게 차지 */
-  display: flex;
-`;
-
-const Right = styled.div`
-  flex: 1;
-  display: flex;               /* 내부 요소를 가로 배치 */
-  justify-content: center;   /* 내부 요소들을 오른쪽 정렬 */
-  align-items: flex-start;
-  padding : 10px;
-`;
-
-
-
 export default function RequestPost({ onUpdateDescription }) {
   const location = useLocation();
   const { requestData } = location.state || {};
-console.log("requestData", requestData.requestData);
-console.log("데이터 있는지", useLocation().state)
 const [data, setData] = useState([]);
 
   useEffect(() => {
@@ -84,15 +59,10 @@ const [data, setData] = useState([]);
       <PostContent data={requestData} />
 
       {requestData && (
-        <Content>
-          <Left>
-            <PostContent2 data={requestData} />
-          </Left>
-
-          <Right>
-            <PostCotent3 data={requestData} onUpdateDescription={onUpdateDescription} />
-          </Right>
-        </Content>
+        <>
+          <PostContent2 data={requestData} />
+          <PostCotent3 data={requestData} onUpdateDescription={onUpdateDescription} />
+        </>
       )}
     </PageWrapper>
   );

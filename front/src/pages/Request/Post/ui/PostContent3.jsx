@@ -2,31 +2,54 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import axios from "axios";
 
+/* 넓은 화면: 이미지 | 상세설명 2단, 좁은 화면: 위아래 */
 const Container = styled.div`
   width: 100%;
-  height: 100%;
   box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 24px;
+  align-items: stretch;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const DescColumn = styled.div`
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+`;
+
+const SectionHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+`;
+
+const SectionTitle = styled.h3`
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #262323;
 `;
 
 const DetailBox = styled.div`
   width: 100%;
   flex: 1;
-  min-height: 160px;
+  min-height: 200px;
   box-sizing: border-box;
   background-color: #ffffff;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #e5e0e0;
   border-radius: 12px;
   padding: 20px;
-  font-weight: 500;
-  font-size: 1.125rem;
-  line-height: 1.6;
-  letter-spacing: 0.5px;
-  color: rgb(58, 159, 232);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #333;
   white-space: pre-wrap;
   word-break: break-word;
   overflow-y: auto;
@@ -35,20 +58,26 @@ const DetailBox = styled.div`
 const TextArea = styled.textarea`
   width: 100%;
   flex: 1;
-  min-height: 160px;
+  min-height: 200px;
   box-sizing: border-box;
   background-color: white;
-  border: 2px solid;
+  border: 2px solid #799fc4;
   border-radius: 12px;
-  padding: 10px;
+  padding: 16px;
   font-size: 16px;
-  resize: none;
+  line-height: 1.7;
+  font-family: inherit;
+  resize: vertical;
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(121, 159, 196, 0.25);
+  }
 `;
 
 const ButtonContainer = styled.div`
   display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
 `;
 
 const ButtonDetailContainer = styled.button`
@@ -56,13 +85,33 @@ const ButtonDetailContainer = styled.button`
   justify-content: center;
   align-items: center;
   background-color: #799fc4;
-  width: 120px;
-  height: 30px;
-  border: 1px solid;
-  font-weight: bold;
-  font-size: 18px;
+  min-width: 84px;
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15px;
   color: white;
   cursor: pointer;
+
+  &:hover {
+    background-color: #6890b5;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+`;
+
+const CancelButton = styled(ButtonDetailContainer)`
+  background-color: #eee;
+  color: #444;
+
+  &:hover {
+    background-color: #ddd;
+  }
 `;
 
 const Text = styled.div`
@@ -78,8 +127,8 @@ const ImgItem = styled.img`
 `;
 
 const ImgContainer1 = styled.div`
-  flex: 1;
-  min-height: 160px;
+  min-width: 0;
+  min-height: 240px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -156,6 +205,23 @@ export default function PostCotent3({ data = {} }) {
         )}
       </ImgContainer1>
 
+      <DescColumn>
+      <SectionHeader>
+        <SectionTitle>상세설명</SectionTitle>
+        <ButtonContainer>
+          {editMode ? (
+            <>
+              <ButtonDetailContainer disabled={isSaving} onClick={handleSave}>
+                {isSaving ? "저장 중..." : "저장"}
+              </ButtonDetailContainer>
+              <CancelButton onClick={handleCancel}>취소</CancelButton>
+            </>
+          ) : (
+            <ButtonDetailContainer onClick={handleEditToggle}>수정하기</ButtonDetailContainer>
+          )}
+        </ButtonContainer>
+      </SectionHeader>
+
       {editMode ? (
         <TextArea
           value={editedDescription}
@@ -164,23 +230,10 @@ export default function PostCotent3({ data = {} }) {
         />
       ) : (
         <DetailBox>
-          <Text>{description || "수정하기"}</Text>
+          <Text>{description || "등록된 상세설명이 없습니다."}</Text>
         </DetailBox>
       )}
-
-      <ButtonContainer>
-        <ButtonDetailContainer>상세설명</ButtonDetailContainer>
-        {editMode ? (
-          <>
-            <ButtonDetailContainer disabled={isSaving} onClick={handleSave}>
-              {isSaving ? "저장 중..." : "저장"}
-            </ButtonDetailContainer>
-            <ButtonDetailContainer onClick={handleCancel}>취소</ButtonDetailContainer>
-          </>
-        ) : (
-          <ButtonDetailContainer onClick={handleEditToggle}>수정하기</ButtonDetailContainer>
-        )}
-      </ButtonContainer>
+      </DescColumn>
     </Container>
   );
 }
