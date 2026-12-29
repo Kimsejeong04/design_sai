@@ -163,6 +163,9 @@ const MyDesignsRequests = ({ username: propUsername }) => {
     }
   };
 
+  // 업로드한 디자인 파일(pattern)은 템플릿 디자인과 달리 designName이 없고 fileName만 있음
+  const isUploadedFile = !!selectedItem && !selectedItem.designName && !!selectedItem.fileName;
+
   const filteredDesigns = designs.filter((item) => item.category === selectedCategory);
 
   return (
@@ -205,7 +208,7 @@ const MyDesignsRequests = ({ username: propUsername }) => {
                 userFiles.length > 0 ? (
                   <>
                     {userFiles.map((item) => (
-                      <div key={item.fileName} className="card">
+                      <div key={item.fileName} className="card" onClick={() => handleCardClick(item)}>
                         <img src={`http://localhost:8081/files/view/${item.fileName}`} alt={item.fileName} className="card-image" />
                         <h3>{formatFileName(item.fileName)}</h3>
                         <p>
@@ -246,7 +249,7 @@ const MyDesignsRequests = ({ username: propUsername }) => {
       {isModalOpen && selectedItem && (
         <div className="modal-overlay" onClick={closeModal}>
           <div
-            className="modal-content" onClick={(e) => e.stopPropagation()}
+            className="modal-content design-modal" onClick={(e) => e.stopPropagation()}
           >
             <span
               className="close-btn" onClick={closeModal}
@@ -257,13 +260,21 @@ const MyDesignsRequests = ({ username: propUsername }) => {
             <h2>
               {selectedItem.designName
                 ? selectedItem.designName
-                : selectedItem.fileName}
+                : formatFileName(selectedItem.fileName)}
             </h2>
 
+            <div className="design-modal-body">
+            <div className="design-modal-image">
             {selectedItem.designImageUrl ? (
               <img
                 src={`http://localhost:8081${selectedItem.designImageUrl}`}
                 alt={selectedItem.designName}
+                className="card-image"
+              />
+            ) : isUploadedFile ? (
+              <img
+                src={`http://localhost:8081/files/view/${selectedItem.fileName}`}
+                alt={selectedItem.fileName}
                 className="card-image"
               />
             ) : (
@@ -273,40 +284,52 @@ const MyDesignsRequests = ({ username: propUsername }) => {
                 className="card-image"
               />
             )}
+            </div>
+
+            <div className="design-modal-info">
+            {!isUploadedFile && (
+              <>
+                <p>
+                  <strong>의류 종류:</strong> {selectedItem.clothingType || "없음"}
+                </p>
+
+                <p>
+                  <strong>원단:</strong>{" "}
+                  {selectedItem.blendRatio
+                    ? selectedItem.blendRatio
+                    : parseFabric(selectedItem.fabricJson)}
+                </p>
+
+                <p>
+                  <strong>사이즈:</strong> {selectedItem.size || "없음"}
+                </p>
+              </>
+            )}
 
             <p>
-              <strong>의류 종류:</strong> {selectedItem.clothingType || "없음"}
-            </p>
-
-            <p>
-              <strong>원단:</strong>{" "}
-              {selectedItem.blendRatio
-                ? selectedItem.blendRatio
-                : parseFabric(selectedItem.fabricJson)}
-            </p>
-
-            <p>
-              <strong>사이즈:</strong> {selectedItem.size || "없음"}
-            </p>
-
-            <p>
-              <strong>제작일:</strong>{" "}
+              <strong>{isUploadedFile ? "업로드일:" : "제작일:"}</strong>{" "}
               {formatDateTime(selectedItem.createdAt || selectedItem.uploadedAt)}
             </p>
 
-            <p>
-              <strong>색상:</strong>{" "}
-              {selectedItem.colorsJson
-                ? parseColors(
-                    selectedItem.colorsJson,
-                    selectedItem.blendRatio
-                  )
-                : "없음"}
-            </p>
+            {!isUploadedFile && (
+              <>
+                <p>
+                  <strong>색상:</strong>{" "}
+                  {selectedItem.colorsJson
+                    ? parseColors(
+                        selectedItem.colorsJson,
+                        selectedItem.blendRatio
+                      )
+                    : "없음"}
+                </p>
 
-            <p>
-              <strong>메모 또는 요청사항:</strong>{" "}{selectedItem.note || "없음"}
-            </p>
+                <p>
+                  <strong>메모 또는 요청사항:</strong>{" "}{selectedItem.note || "없음"}
+                </p>
+              </>
+            )}
+            </div>
+            </div>
           </div>
         </div>
       )}

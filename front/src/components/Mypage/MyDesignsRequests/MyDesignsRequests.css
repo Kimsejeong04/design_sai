@@ -176,6 +176,84 @@ select:focus {
   position: relative;
 }
 
+/* 디자인 상세 모달: 화면 안에 들어오고, 넓은 화면에서는 이미지 | 정보 2단 */
+.modal-content.design-modal {
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 960px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px 28px;
+  text-align: left;
+}
+
+.modal-content.design-modal h2 {
+  margin: 0 40px 16px 0;
+  text-align: left;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.design-modal-body {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.design-modal-image {
+  flex: 1 1 55%;
+  min-width: 0;
+}
+
+.design-modal-image .card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 75vh;
+  object-fit: contain;
+}
+
+.design-modal-info {
+  flex: 1 1 45%;
+  min-width: 0;
+}
+
+.design-modal-info p {
+  margin: 0 0 14px;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  font-weight: 400;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.design-modal-info p strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.85rem;
+  color: #799fc4;
+}
+
+@media (max-width: 700px) {
+  .modal-content.design-modal {
+    padding: 18px 16px;
+  }
+
+  .design-modal-body {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .design-modal-image,
+  .design-modal-info {
+    flex: none;
+    width: 100%;
+  }
+}
+
 .modal-content h2 {
   margin-top: 0;
   margin-bottom: 0.5rem;
