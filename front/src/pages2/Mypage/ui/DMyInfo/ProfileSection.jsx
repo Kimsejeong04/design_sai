@@ -6,6 +6,7 @@ export default function ProfileSection() {
   const fileInputRef = useRef(null);
   const [preview, setPreview] = useState("/image/default-profile.png");
   const [profileImageFile, setProfileImageFile] = useState(null);
+  const [isProfileImageDeleted, setIsProfileImageDeleted] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [nickname, setNickname] = useState("");
@@ -19,6 +20,7 @@ export default function ProfileSection() {
 
     if (file) {
       setProfileImageFile(file);
+      setIsProfileImageDeleted(false);
 
       const reader = new FileReader();
       reader.onloadend = () => setPreview(reader.result);
@@ -28,7 +30,12 @@ export default function ProfileSection() {
 
   const handleImageDelete = () => {
     setPreview("/image/default-profile.png");
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    setProfileImageFile(null);
+    setIsProfileImageDeleted(true);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   /* ---------------- 전문분야 선택 ---------------- */
@@ -67,7 +74,18 @@ export default function ProfileSection() {
         );
 
         setProfileImageFile(null);
+        setIsProfileImageDeleted(false);
       }
+
+      else if(isProfileImageDeleted){
+        await axios.delete(
+          "http://localhost:8081/api/profile-image",
+          { withCredentials: true }
+        );
+      }
+
+      setPreview("/image/default-profile.png");
+      setIsProfileImageDeleted(false);
 
       // 기존 프로필 정보 저장
       const payload = {
@@ -94,11 +112,62 @@ export default function ProfileSection() {
     }
   };
 
-  const handleCancel = () => {
-    setNickname("");
-    setBio("");
-    setRegion("");
-    setSpecialties([]);
+  const handleCancel = async () => {
+    const isConfirmed = window.confirm(
+      "변경한 내용을 취소하시겠습니까?"
+    );
+
+    if (!isConfirmed) {
+      return;
+    }
+
+    try {
+      const userResponse = await axios.get(
+        "http://localhost:8081/api/user",
+        { withCredentials: true }
+      );
+
+      const username = userResponse.data.username;
+
+
+      // 저장된 프로필 정보 조회
+      const profileResponse = await axios.get(
+        `http://localhost:8081/api/profile/${username}`,
+        { withCredentials: true }
+      );
+
+      const profileData = profileResponse.data;
+
+      // 정보 다시 조회
+      const specialtyResponse = await axios.get(
+        "http://localhost:8081/api/profile/specialties",
+        { withCredentials: true }
+      );
+
+      // 기존에 저장된 값으로 복원
+      setBio(profileData.introduction || "");
+      setRegion(profileData.region || "");
+      setSpecialties(specialtyResponse.data || []);
+
+      setPreview(
+        profileData.profileImageUrl
+          ? `http://localhost:8081${profileData.profileImageUrl}`
+          : "/image/default-profile.png"
+      );
+
+      // 아직 저장하지 않은 이미지 초기화
+      setProfileImageFile(null);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      alert("변경 사항이 취소되었습니다.")
+
+    } catch (error) {
+      console.error("정보 복원 실패:", error);
+      alert("저장된 정보를 불러오지 못했습니다.");
+    }
   };
 
   useEffect(() => {
@@ -176,7 +245,7 @@ export default function ProfileSection() {
         {/* 오른쪽 폼 영역 */}
         <div className="form-section">
           {/* 닉네임 */}
-          <div className="input-group">
+          {/* <div className="input-group">
             <label className="input-label">
               디자이너 닉네임<span style={{ color: "red" }}>*</span>
             </label>
@@ -187,7 +256,7 @@ export default function ProfileSection() {
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
             />
-          </div>
+          </div> */}
 
           {/* 자기소개 */}
           <div className="input-group">

@@ -19,9 +19,96 @@ export default function PersonalInfoSection() {
 
   const [hasBusinessInfo, setHasBusinessInfo] = useState(false);
 
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [phoneError, setPhoneError] = useState("");
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    if (name === "phone") {
+      setPhoneError("");
+    }
+  };
+
+  const validatePasswordForm = () => {
+    const { currentPassword, newPassword, confirmPassword } = passwordForm;
+
+    setPasswordError("");
+    setPasswordMessage("");
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError("모든 비밀번호 항목을 입력해 주세요.");
+      return false;
+    }
+
+    const passwordRegex =
+      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,16}$/;
+
+    if (!passwordRegex.test(newPassword)) {
+      setPasswordError(
+        "비밀번호는 영문, 숫자, 특수문자를 포함한 8~16자로 입력해 주세요."
+      );
+      return false;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError("새 비밀번호가 일치하지 않습니다.");
+      return false;
+    }
+
+    if (currentPassword === newPassword) {
+      setPasswordError("현재 비밀번호와 다른 비밀번호를 입력해 주세요.");
+      return false;
+    }
+
+    return true;
+  };
+
+  const handlePasswordSubmit = async () => {
+    if (!validatePasswordForm()) return;
+
+    try {
+      const response = await axios.put(
+        "http://localhost:8081/api/password",
+        {
+          currentPassword: passwordForm.currentPassword,
+          newPassword: passwordForm.newPassword,
+        },
+        { withCredentials: true }
+      );
+
+      setPasswordMessage(response.data.message);
+      setPasswordError("");
+
+      // 입력값 초기화
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+
+    } catch (error) {
+      console.error("비밀번호 변경 실패:", error);
+
+      setPasswordError(
+        error.response?.data?.message ||
+        "비밀번호 변경 중 오류가 발생했습니다."
+      );
+
+      setPasswordMessage("");
+    }
   };
 
   useEffect(() => {
@@ -91,6 +178,15 @@ export default function PersonalInfoSection() {
 
   
   const handleSave = async () => {
+    const telRegex = /^010-\d{4}-\d{4}$/;
+
+    if (!telRegex.test(form.phone)) {
+      setPhoneError("휴대폰 번호는 010-0000-0000 형식으로 입력해 주세요.");
+      return;
+    }
+
+    setPhoneError("");
+
     try {
       // 1. 개인정보 수정
       const response = await axios.put(
@@ -136,8 +232,19 @@ export default function PersonalInfoSection() {
       setHasBusinessInfo(true);
 
       alert(businessResponse.data.message);
-    } catch (error) {
+      } catch (error) {
       console.error("정보 저장 실패:", error);
+
+      const errorMessage = error.response?.data?.message;
+
+      if (
+        errorMessage === "이미 사용 중인 전화번호입니다." ||
+        errorMessage === "휴대폰 번호는 010-0000-0000 형식으로 입력해 주세요."
+      ) {
+        setPhoneError(errorMessage);
+        return;
+      }
+
       alert("정보 저장에 실패했습니다.");
     }
   };
@@ -231,32 +338,99 @@ export default function PersonalInfoSection() {
         />
       </div>
 
-      {/* 비밀번호 + 수정 버튼 */}
-      <div className="input-group horizontal">
-        <label className="input-label">비밀번호<span style={{ color: "red" }}>*</span></label>
+      {/* 비밀번호 변경 + 수정버튼 */}
+      <div className="input-group">
+        <label className="input-label">현재 비밀번호</label>
         <input
           type="password"
           className="input-field short"
-          name="password"
-          value={form.password}
-          onChange={handleChange}
+          name="currentPassword"
+          value={passwordForm.currentPassword}
+          onChange={(e) => {
+            const { name, value } = e.target;
+
+            setPasswordForm((prev) => ({
+              ...prev,
+              [name]: value,
+            }));
+
+            setPasswordError("");
+            setPasswordMessage("");
+          }}
+          placeholder="현재 비밀번호 입력"
+        />
+      </div>
+
+      <div className="input-group">
+        <label className="input-label">새 비밀번호</label>
+        <input
+          type="password"
+          className="input-field short"
+          name="newPassword"
+          value={passwordForm.newPassword}
+          onChange={(e) => {
+            const { name, value } = e.target;
+
+            setPasswordForm((prev) => ({
+              ...prev,
+              [name]: value,
+            }));
+
+            setPasswordError("");
+            setPasswordMessage("");
+          }}
           placeholder="새 비밀번호 입력"
         />
-        <button className="sub-button">수정</button>
+      </div>
+
+      <div className="input-group">
+        <button
+          type="button"
+          className="sub-button"
+          onClick={handlePasswordSubmit}
+        >
+          비밀번호 변경
+        </button>
+
+        {passwordError && (
+          <p style={{ color: "red", fontSize: "13px", marginTop: "8px" }}>
+            {passwordError}
+          </p>
+        )}
+
+        {passwordMessage && (
+          <p style={{ color: "green", fontSize: "13px", marginTop: "8px" }}>
+            {passwordMessage}
+          </p>
+        )}
       </div>
 
       {/* 전화번호 + 재인증 버튼 */}
       <div className="input-group horizontal">
-        <label className="input-label">전화번호<span style={{ color: "red" }}>*</span></label>
+        <label className="input-label">
+          전화번호<span style={{ color: "red" }}>*</span>
+        </label>
+
         <input
           type="tel"
           className="input-field short"
           name="phone"
+          placeholder="010-0000-0000"
+          maxLength={13}
           value={form.phone}
           onChange={handleChange}
         />
-        <button className="sub-button">재인증</button>
+
+        <button type="button" className="sub-button">
+          재인증
+        </button>
       </div>
+
+      {phoneError && (
+        <p style={{ color: "red", fontSize: "13px", marginTop: "5px" }}>
+          {phoneError}
+        </p>
+      )}
 
       {/* 생년월일 */}
       <div className="input-group">

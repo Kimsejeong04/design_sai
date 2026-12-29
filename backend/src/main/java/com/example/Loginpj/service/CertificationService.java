@@ -22,4 +22,9 @@ public class CertificationService {
     public List<Certification> findCertificationsByUsername(String username) {
         return certificationMapper.findCertificationsByUsername(username);
     }
+    
+    // 자격증 삭제
+    public void deleteCertification(int certificationId, String username) {
+        certificationMapper.deleteCertification(certificationId, username);
+    }
 }
