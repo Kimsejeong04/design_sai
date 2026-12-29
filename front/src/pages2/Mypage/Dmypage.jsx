@@ -16,9 +16,8 @@ const Layout = styled.div`
 
 // 사이드바 영역 (고정 너비)
 const Left = styled.div`
-  width: 350px;                              // 🔧 변경: 너비 조정
-  background-color: #ffffff;                 // 🔧 변경: 흰색 배경
-  box-shadow: 2px 0 8px rgba(0,0,0,0.1);     // 🔧 변경: 그림자 추가
+  width: 300px; flex-shrink: 0;                              // 🔧 변경: 너비 조정
+  /* 사이드바 칸 자체의 흰 배경/그림자 제거: 사이드바 카드 뒤에 흰 띠로 보이던 문제 */
   transition: width 0.3s ease-in-out;
   @media (max-width: 768px) {                 // 🔧 변경: 모바일 반응형
     display: none;
@@ -28,6 +27,11 @@ const Left = styled.div`
 // 콘텐츠 영역 (남은 공간 채움)
 const Right = styled.div`
   flex: 1;
+  min-width: 0;
+  display: flex;                             // 안쪽 상자가 남은 높이를 채우게
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 2rem 2rem 2rem 0;                  // 사이드바와 위아래 맞춤
   background-color: #ffffff;
   padding: 2rem;                             // 🔧 변경: 패딩 확장
   box-shadow: -2px 0 8px rgba(0, 0, 0, 0.05); // 🔧 변경: 그림자 반전
@@ -42,8 +46,9 @@ const Text = styled.p`
 `;
 
 const Portfolio = styled.div`
+  box-sizing: border-box;
   width: 100%;
-  max-width: 800px;                          // 🔧 변경: 최대 너비
+  max-width: 100%;                           // 🔧 변경: 바깥 상자 안에 맞춤
   margin: 1.5rem 0;                          // 🔧 변경: 상하 마진
   padding: 1.5rem;                           // 🔧 변경: 내부 여백 추가
   background: #ffffff;                       // 🔧 변경: 배경색 유지
@@ -91,12 +96,16 @@ const PortfolioLeftSection = styled.div`
   align-items: flex-start;
   @media (min-width: 600px) {                // 🔧 변경: 데스크톱 레이아웃
     flex-direction: row;
+    flex-wrap: wrap;                         // 좁은 화면에서 줄바꿈
     align-items: center;
   }
 `;
 
 const TextContainer = styled.div`       // 🔧 변경: p -> div
-  flex: 2;
+  flex: 2 1 240px;                          // 글 칸이 240px 밑으로 안 줄어듦(세로로 쪼개짐 방지)
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   color: #444444;                          // 🔧 변경: 텍스트 컬러
 `;
 

@@ -3,10 +3,12 @@ import styled from "styled-components";
 const Container = styled.div`
   display: flex;
   flex-direction: column;
-  max-width: 800px; /* 콘텐츠의 최대 너비를 제한 */
+  box-sizing: border-box;
+  flex: 1; /* 부모가 세로 flex면 남은 높이를 채움 */
+  width: 100%;
+  max-width: 1100px; /* 넓은 화면에서도 사이드바와 멀어지지 않게 왼쪽 정렬 */
   min-height: 85vh;
-  margin: 0 auto; /* 좌우 중앙 정렬 */
-  margin-top: 50px;
+  margin: 0; /* 사이드바 바로 옆에 붙여서 시작 */
   padding: 20px; /* 내부 여백 추가 */
   border-radius: 10px;
   background-color: white; /* 배경색 추가 (이미지와 유사하게) */

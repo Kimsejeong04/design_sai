@@ -23,11 +23,21 @@
   align-items: flex-start;
   overflow: hidden;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* 기본 그림자 */
-  transition: box-shadow 0.3s ease; /* 부드러운 전환 */
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, transform 0.3s ease; /* 부드러운 전환 */
 }
 
 .portfolio-item:hover {
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); /* hover 시 더 짙은 그림자 */
+  transform: translateY(-6px); /* 살짝 떠오름 */
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4); /* hover 시 더 짙은 그림자 */
+}
+
+.portfolio-item::before {
+  transition: background-color 0.3s ease;
+}
+
+.portfolio-item:hover::before {
+  background-color: rgba(0, 0, 0, 0.35); /* 호버 시 이미지가 조금 더 밝아짐 */
 }
 
 .portfolio-item::before {
@@ -42,27 +52,45 @@
   z-index: 1; /* 배경은 뒤로 */
 }
 
+/* 글 영역은 위치 기준이 되지 않게 두고(static), 각 글자만 검은 배경(::before) 위로 올림
+   → 날짜(.date)가 글 영역이 아니라 카드(.portfolio-item) 오른쪽 위를 기준으로 배치됨 */
 .portfolio-content {
   text-align: left;
   padding-left: 10px;
   padding-right: 10px;
   color: white;
   width: 100%;
+  box-sizing: border-box;
+}
+
+.portfolio-item .portfolio-content h3,
+.portfolio-item .portfolio-content p {
   position: relative;
-  z-index: 2; /* 텍스트는 앞에 */
+  z-index: 2; /* 검은 반투명 배경 위로 */
+  text-align: left;
+  color: #fff; /* 전역 h3 파란색 덮어쓰기 */
 }
 
-.portfolio-content h3,
-.portfolio-content p,
-.date {
-  text-align: left; /* 명시적으로 왼쪽 정렬 지정 */
+.portfolio-item .portfolio-content h3 {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+  line-height: 1.3;
 }
 
-.date {
+.portfolio-item .portfolio-content p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.portfolio-item .portfolio-content .date {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  font-size: 1.0rem;
-  color: rgba(255, 255, 255, 0.8);
-  z-index: 2; /* 날짜도 앞에 */
+  top: 14px;
+  right: 16px;
+  z-index: 2; /* 날짜도 배경 위로 */
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.95);
 }
