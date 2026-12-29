@@ -13,6 +13,7 @@ export default function SignIn2() {
     const [email, setEmail] = useState("");
     const [birthdate, setBirthdate] = useState("");
     const [tel, setTel] = useState("");
+    const [phoneError, setPhoneError] = useState("");
     const [name, setName] = useState("");
     const [gender, setGender] = useState("");
     const [message, setMessage] = useState("");
@@ -27,6 +28,16 @@ export default function SignIn2() {
 
       const handleSignupSubmit = async (e) => {
         e.preventDefault();
+
+        const telRegex = /^010-\d{4}-\d{4}$/;
+
+        if (!telRegex.test(tel)) {
+          setPhoneError("휴대폰 번호는 010-0000-0000 형식으로 입력해 주세요.");
+          return;
+        }
+
+        setPhoneError("");
+
         if (!username.trim() && !password.trim()) {
           setMessage("회원가입 정보를 입력해 주세요.");
           return;
@@ -325,38 +336,48 @@ export default function SignIn2() {
             </div>
 
             <div className="inputinfo">
-                <label>전화번호</label><br/>
-                <input
-                  type="tel"
-                  className="input-text"
-                  placeholder="010-1234-5678"
-                  value={tel}
-                  onChange={(e) => setTel(e.target.value)}
-                />
-              </div>
+              <label>전화번호</label><br/>
+              <input
+                type="tel"
+                className="input-text"
+                placeholder="010-0000-0000"
+                maxLength={13}
+                value={tel}
+                onChange={(e) => {
+                  setTel(e.target.value);
+                  setPhoneError("");
+                }}
+              />
 
-              <div className="inputinfo">
-                <label>생년월일</label><br/>
-                <input
-                  type="date"
-                  className="input-text"
-                  value={birthdate}
-                  onChange={(e) => setBirthdate(e.target.value)}
-                />
-              </div>
+              {phoneError && (
+                <p style={{ color: "red", fontSize: "13px", marginTop: "5px" }}>
+                  {phoneError}
+                </p>
+              )}
+            </div>
 
-              <div className="inputinfo">
-                <label>성별</label><br/>
-                <select
-                  className="input-text"
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                >
-                  <option value="">선택하세요</option>
-                  <option value="male">남성</option>
-                  <option value="female">여성</option>
-                </select>
-              </div>
+            <div className="inputinfo">
+              <label>생년월일</label><br/>
+              <input
+                type="date"
+                className="input-text"
+                value={birthdate}
+                onChange={(e) => setBirthdate(e.target.value)}
+              />
+            </div>
+
+            <div className="inputinfo">
+              <label>성별</label><br/>
+              <select
+                className="input-text"
+                value={gender}
+                onChange={(e) => setGender(e.target.value)}
+              >
+                <option value="">선택하세요</option>
+                <option value="male">남성</option>
+                <option value="female">여성</option>
+              </select>
+            </div>
 
             {message && <p style={{ color: "red" }}>{message}</p>}
             <button type="submit" className="mpbutton">

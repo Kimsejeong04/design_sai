@@ -59,5 +59,12 @@
         ORDER BY ACQUIRED_DATE DESC
 
     </select>
+    
+    <!-- 특정 사용자의 특정 자격증 삭제 -->
+	<delete id="deleteCertification">
+	    DELETE FROM DESIGNER_CERTIFICATION
+	    WHERE CERTIFICATION_ID = #{certificationId}
+	    AND USERNAME = #{username}
+	</delete>
 
 </mapper>

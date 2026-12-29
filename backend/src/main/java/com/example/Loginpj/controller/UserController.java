@@ -84,6 +84,11 @@ public class UserController {
 	                    .body("{\"message\": \"아이디가 이미 존재합니다.\"}");
 	        }
 	
+	        if (!userService.isValidTel(user.getTel())) {
+	            return ResponseEntity.badRequest()
+	                    .body("{\"message\": \"휴대폰 번호는 010-0000-0000 형식으로 입력해 주세요.\"}");
+	        }
+	        
 	        if (userService.isTelDuplicate(user.getTel())) {
 	            return ResponseEntity.badRequest()
 	                    .body("{\"message\": \"전화번호가 이미 존재합니다.\"}");
@@ -282,6 +287,27 @@ public class UserController {
         user.setName(request.get("name"));
         user.setEmail(request.get("email"));
         user.setTel(request.get("tel"));
+        
+        if (!userService.isValidTel(user.getTel())) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of(
+                        "message",
+                        "휴대폰 번호는 010-0000-0000 형식으로 입력해 주세요."
+                    ));
+        }
+        
+        // 개인정보 수정 시 전화번호 중복 검사
+        if (userService.isTelDuplicateExceptUsername(
+                user.getTel(),
+                username)) {
+
+            return ResponseEntity.badRequest()
+                    .body(Map.of(
+                        "message",
+                        "이미 사용 중인 전화번호입니다."
+                    ));
+        }
+        
         user.setBirthdate(request.get("birthdate"));
 
         String gender = request.get("gender");
@@ -299,6 +325,61 @@ public class UserController {
         return ResponseEntity.ok(
                 Map.of("message", "개인정보가 수정되었습니다.")
         );
+    }
+    
+    // 로그인한 사용자 비밀번호 변경
+    @PutMapping("/password")
+    public ResponseEntity<?> changePassword(
+            @RequestBody Map<String, String> request,
+            HttpSession session) {
+
+        String username = (String) session.getAttribute("username");
+
+        if (username == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "로그인이 필요합니다."));
+        }
+
+        String currentPassword = request.get("currentPassword");
+        String newPassword = request.get("newPassword");
+
+        if (currentPassword == null || newPassword == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "비밀번호를 모두 입력해 주세요."));
+        }
+
+        String result = userService.changePassword(
+                username,
+                currentPassword,
+                newPassword
+        );
+
+        switch (result) {
+            case "NOT_FOUND":
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("message", "사용자 정보를 찾을 수 없습니다."));
+
+            case "WRONG_PASSWORD":
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "현재 비밀번호가 일치하지 않습니다."));
+
+            case "INVALID_PASSWORD":
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "새 비밀번호는 영문, 숫자, 특수문자를 포함한 8~16자로 입력해 주세요."));
+
+            case "SAME_PASSWORD":
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "현재 비밀번호와 다른 비밀번호를 입력해 주세요."));
+
+            case "SUCCESS":
+                return ResponseEntity.ok(
+                        Map.of("message", "비밀번호가 변경되었습니다.")
+                );
+
+            default:
+                return ResponseEntity.internalServerError()
+                        .body(Map.of("message", "비밀번호 변경에 실패했습니다."));
+        }
     }
     
     // 세션 존재 여부 확인
@@ -489,6 +570,56 @@ public class UserController {
 	                .body(Map.of("message", "프로필 이미지 변경 중 오류가 발생했습니다."));
 	    }
 	}
+	
+    // 프로필 이미지 삭제
+    @DeleteMapping("/profile-image")
+    public ResponseEntity<?> deleteProfileImage(HttpSession session) {
+
+        String username = (String) session.getAttribute("username");
+
+        if (username == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "로그인이 필요합니다."));
+        }
+
+        try {
+            User user = userService.getUserByUsername(username);
+
+            if (user == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            String profileImageUrl = user.getProfileImageUrl();
+
+            if (profileImageUrl != null
+                    && profileImageUrl.startsWith("/api/profile-images/")) {
+
+                String fileName = profileImageUrl.substring(
+                        "/api/profile-images/".length()
+                );
+
+                if (fileName.matches("[a-zA-Z0-9._-]+")) {
+                    Path filePath = PROFILE_UPLOAD_DIR.resolve(fileName).normalize();
+
+                    if (filePath.startsWith(PROFILE_UPLOAD_DIR)) {
+                        Files.deleteIfExists(filePath);
+                    }
+                }
+            }
+
+            userService.updateProfileImage(username, null);
+
+            return ResponseEntity.ok(
+                    Map.of("message", "프로필 이미지가 삭제되었습니다.")
+            );
+
+        } catch (IOException e) {
+            e.printStackTrace();
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "프로필 이미지 삭제에 실패했습니다."));
+        }
+    }
 	
 	@GetMapping("/profile/specialties")
 	public ResponseEntity<?> getSpecialties(HttpSession session) {

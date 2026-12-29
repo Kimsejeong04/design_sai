@@ -33,6 +33,7 @@ export default function CareerSection() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("design");
   const [selectedCerts, setSelectedCerts] = useState([]);
+  const [savedCerts, setSavedCerts] = useState([]);
   const [careerPeriod, setCareerPeriod] = useState("");
   const [savedCreerPeriod, setSavedCareerPeriod] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -40,6 +41,8 @@ export default function CareerSection() {
   const [educationList, setEducationList] = useState([]);  // 학력목록 상태 추가
   const [certificationList, setCertificationList] = useState([]);   // 자격증 상태 추가
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
+  const [deletedEducationIds, setDeletedEducationIds] = useState([]);
+  const [deletedCertificationIds, setDeletedCertificationIds] = useState([]);
 
   const certsToShow = (
     selectedCategory === "design" ? designCerts :
@@ -78,34 +81,32 @@ export default function CareerSection() {
       { withCredentials: true }
     );
 
-    setEducationList(educationResponse.data);
+      setEducationList(educationResponse.data);
 
-    console.log("학력 등록 성공:", response.data);
-    alert("학력 등록이 완료되었습니다.");
+      console.log("학력 등록 성공:", response.data);
+      alert("학력 등록이 완료되었습니다.");
 
-  } catch (error) {
-    console.error("학력 등록 실패:", error);
-    alert("학력 등록에 실패했습니다.");
-  }
-};
+    } catch (error) {
+      console.error("학력 등록 실패:", error);
+      alert("학력 등록에 실패했습니다.");
+    }
+  };
 
-const handleDeleteEducation = async (educationId) => {
-  try {
-    await axios.delete(
-      `http://localhost:8081/api/educations/${educationId}`,
-      { withCredentials: true }
+  const handleDeleteEducation = (educationId) => {
+    setDeletedEducationIds((prev) =>
+      prev.includes(educationId)
+        ? prev
+        : [...prev, educationId]
     );
+  };
 
-    setEducationList((prev) =>
-      prev.filter((edu) => edu.educationId !== educationId)
+  const handleDeleteCertification = (certificationId) => {
+    setDeletedCertificationIds((prev) =>
+      prev.includes(certificationId)
+        ? prev
+        : [...prev, certificationId]
     );
-
-    alert("학력 삭제가 완료되었습니다.");
-  } catch (error) {
-    console.error("학력 삭제 실패:", error);
-    alert("학력 삭제에 실패했습니다.");
-  }
-};
+  };
 
   const handleAddCertification = async (newCert) => {
   try {
@@ -122,8 +123,23 @@ const handleDeleteEducation = async (educationId) => {
       }
     );
 
-    // DB 저장 성공 시에만 화면에 추가
-    setCertificationList((prev) => [...prev, newCert]);
+    // 자격증 목록 다시 조회
+    const certificationResponse = await axios.get(
+      "http://localhost:8081/api/certifications",
+      { withCredentials: true }
+    );
+
+    const certifications = certificationResponse.data.map((cert) => ({
+      name: cert.certificationName,
+      agency: cert.issuingAgency,
+      date: cert.acquiredDate
+        ? String(cert.acquiredDate).substring(0, 10)
+        : "",
+      certificationId: cert.certificationId,
+      file: cert.evidenceFileUrl || null,
+    }));
+
+    setCertificationList(certifications);
 
     console.log("자격증 등록 성공:", response.data);
     alert("자격증 등록이 완료되었습니다.");
@@ -134,15 +150,49 @@ const handleDeleteEducation = async (educationId) => {
 };
 
   const handleSave = async () => {
-  if (!careerPeriod.trim()) {
-    alert("경력사항을 입력해 주세요.");
-    return;
-  }
+    if (!careerPeriod.trim()) {
+      alert("경력사항을 입력해 주세요.");
+      return;
+    }
 
-  try {
-    const payload = {
+    try {
+      const payload = {
       careerPeriod: careerPeriod,
     };
+
+    // 삭제 예정 학력 DB에서 삭제
+    for (const educationId of deletedEducationIds) {
+      await axios.delete(
+        `http://localhost:8081/api/educations/${educationId}`,
+        { withCredentials: true }
+      );
+
+      setEducationList((prev) =>
+        prev.filter((edu) => edu.educationId !== educationId)
+      );
+
+      setDeletedEducationIds((prev) =>
+        prev.filter((id) => id !== educationId)
+      );
+    }
+
+    // 삭제 예정 자격증 DB에서 삭제
+    for (const certificationId of deletedCertificationIds) {
+      await axios.delete(
+        `http://localhost:8081/api/certifications/${certificationId}`,
+        { withCredentials: true }
+      );
+
+      setCertificationList((prev) =>
+        prev.filter(
+          (cert) => cert.certificationId !== certificationId
+        )
+      );
+
+      setDeletedCertificationIds((prev) =>
+        prev.filter((id) => id !== certificationId)
+      );
+    }
 
     await axios.put(
       "http://localhost:8081/api/profile",
@@ -157,6 +207,7 @@ const handleDeleteEducation = async (educationId) => {
     );
 
     setSavedCareerPeriod(careerPeriod);
+    setSavedCerts(selectedCerts);
 
     alert("프로필 수정이 완료되었습니다.");
   } catch (error) {
@@ -166,11 +217,12 @@ const handleDeleteEducation = async (educationId) => {
 };
 
 const handleCancel = () => {
-    //selectedCerts([]);
-    setCareerPeriod(savedCreerPeriod);
-    //setEducationList("");
-    //setCertificationList([]);
-  };
+  setCareerPeriod(savedCreerPeriod);
+  setSelectedCerts(savedCerts);
+  setDeletedEducationIds([]);
+  setDeletedCertificationIds([]);
+};
+
 
   useEffect(() => {
   const fetchProfile = async () => {
@@ -217,6 +269,7 @@ const handleCancel = () => {
       const skills = skillResponse.data.map((skill) => skill.skillName);
 
       setSelectedCerts(skills);
+      setSavedCerts(skills);
 
       const educationResponse = await axios.get(
         "http://localhost:8081/api/educations",
@@ -499,8 +552,12 @@ const handleCancel = () => {
             flex: 1,
           }}
         >
-        {educationList.length > 0 ? (
-        educationList.map((edu) => (
+        {educationList.filter(
+          (edu) => !deletedEducationIds.includes(edu.educationId)
+        ).length > 0 ? (
+        educationList
+        .filter((edu) => !deletedEducationIds.includes(edu.educationId))
+        .map((edu) => (
           <div
             key={edu.educationId}
             style={{
@@ -567,19 +624,47 @@ const handleCancel = () => {
             flex: 1,
           }}
         >
-          {certificationList.length > 0 ? (
-            certificationList.map((cert, idx) => (
+          {certificationList.filter(
+            (cert) => !deletedCertificationIds.includes(cert.certificationId)
+          ).length > 0 ? (
+            certificationList
+            .filter(
+              (cert) =>
+                !deletedCertificationIds.includes(cert.certificationId)
+            )
+            .map((cert) => (
               <div
-                key={idx}
+                key={cert.certificationId}
                 style={{
                   backgroundColor: "#E5EDF5",
                   padding: "0.4rem 0.8rem",
                   borderRadius: "1rem",
                   fontSize: "0.9rem",
                   whiteSpace: "nowrap",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
                 }}
               >
-                자격증명: {cert.name} / 발행기관: {cert.agency} / 취득일자: {cert.date}
+                <span>
+                  자격증명: {cert.name} / 발행기관: {cert.agency} / 취득일자: {cert.date}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleDeleteCertification(cert.certificationId)
+                  }
+                  style={{
+                    border: "none",
+                    background: "transparent",
+                    cursor: "pointer",
+                    color: "#666",
+                    fontSize: "0.85rem",
+                  }}
+                >
+                  삭제
+                </button>
               </div>
             ))
           ) : (

@@ -28,4 +28,14 @@ public interface UserMapper {
 	    @Param("username") String username,
 	    @Param("specialty") String specialty
 	);
-}
+	
+	void updatePassword(
+		@Param("username") String username,
+		@Param("password") String password
+	);
+
+	User findByTelExceptUsername(
+	    @Param("tel") String tel,
+	    @Param("username") String username
+	);
+};

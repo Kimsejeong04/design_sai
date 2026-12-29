@@ -31,6 +31,12 @@
         WHERE tel = #{tel, jdbcType=VARCHAR} 
     </select>
     
+    <select id="findByTelExceptUsername" resultMap="UserResultMap">
+	    SELECT username, password, email, usertype, birthdate, tel, name, gender, PROFILE_IMAGE_URL
+	    FROM user_info
+	    WHERE tel = #{tel, jdbcType=VARCHAR} AND username != #{username, jdbcType=VARCHAR}
+	</select>
+
     <insert id="insertUser" parameterType="com.example.Loginpj.model.User">
         INSERT INTO user_info (username, password, email, usertype, birthdate, tel, name, gender, PROFILE_IMAGE_URL)
         VALUES (#{username, jdbcType=VARCHAR}, #{password}, #{email}, #{usertype, jdbcType=VARCHAR}, #{birthdate}, #{tel}, #{name}, #{gender}, #{profileImageUrl, jdbcType=VARCHAR})
@@ -71,6 +77,12 @@
 	        GENDER = #{gender, jdbcType=VARCHAR}
    		WHERE USERNAME = #{username, jdbcType=VARCHAR}
     </update>
+    
+    <update id="updatePassword">
+	    UPDATE USER_INFO
+	    SET PASSWORD = #{password, jdbcType=VARCHAR}
+	    WHERE USERNAME = #{username, jdbcType=VARCHAR}
+	</update>
     
 	<select id="findSpecialtiesByUsername" resultType="string">
 	    SELECT SPECIALTY
